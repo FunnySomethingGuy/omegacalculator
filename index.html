@@ -1,0 +1,4277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OmegaCalc</title>
+<meta name="claude:search" content="OmegaCalc is a big number and googology calculator based on OmniCalc by Demonin, rebuilt on PowiainaNum instead of ExpantaNum. Type an expression and press Evaluate. Supports hyperoperators x{n}y, factorials, logs, the Ackermann function, the fast-growing hierarchy f_w(n), and up-arrow number formats.">
+<style>
+:root{
+  /* default theme: blue-purple */
+  --bg:#1c1745;--bg-img:linear-gradient(160deg,#1a1648 0%,#2c1e72 55%,#233f9a 100%);--panel:#2b2566;--ink:#eeebff;--muted:#bdb6ee;--line:#5249a8;
+  --key:#3b3484;--op:#4c43a8;--accent:#9a8cff;--accent-ink:#120c35;--field:#15123a;--field-ink:#f3f1ff;--err-field:#ff9db3;--link:#b4c0ff;
+  color-scheme:dark;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="gray"]{
+  --bg:#5b5b5b;--bg-img:none;--panel:#6d6d6d;--ink:#f6f6f6;--muted:#dadada;--line:#919191;--key:#7a7a7a;--op:#8c8c8c;
+  --accent:#a9c8ff;--accent-ink:#0b1a33;--field:#f6f6f6;--field-ink:#141414;--err-field:#a40000;--link:#bcd6ff;color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#e4e4ea;--bg-img:none;--panel:#f3f3f7;--ink:#17171c;--muted:#52525e;--line:#a9a9b8;--key:#d5d5de;--op:#c3c3d0;
+  --accent:#4a3fd0;--accent-ink:#ffffff;--field:#ffffff;--field-ink:#17171c;--err-field:#a40000;--link:#3a35b8;color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#121214;--bg-img:none;--panel:#1d1d21;--ink:#ececf1;--muted:#a5a5b3;--line:#3a3a44;--key:#2a2a31;--op:#383842;
+  --accent:#8fb4ff;--accent-ink:#0a1426;--field:#0e0e10;--field-ink:#f0f0f5;--err-field:#ff9a8f;--link:#9ec0ff;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:var(--bg-img,none);background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link)}
+main{max-width:1020px;margin:0 auto;padding:14px 14px 34px}
+h1{font-size:1.5rem;margin:6px 0 12px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.themebox{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.ver{font-size:.8rem;font-weight:500;color:var(--muted);margin-left:6px}
+.layout{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.layout{grid-template-columns:minmax(0,1fr) 350px;align-items:start}}
+.row{display:flex;gap:8px}
+#expr{flex:1;min-width:0;font:1.05rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--field-ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+#expr:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.go{font:600 1rem system-ui,sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:0 18px;cursor:pointer}
+label.sec{display:block;margin:16px 0 6px;font-weight:650}
+#out{min-height:9.5rem;max-height:22rem;overflow:auto;white-space:pre-wrap;word-break:break-all;font:1.02rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);color:var(--field-ink);border:1px solid var(--line);border-radius:6px;padding:10px}
+#out.err{color:var(--err-field)}
+#meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;color:var(--muted);font-size:.88rem}
+#meta button{font:inherit;color:var(--link);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+.fmtrow{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.fmtrow label{font-weight:650}
+select{font:inherit;color:var(--field-ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0;max-width:100%}
+.credits{margin-top:16px;font-size:.88rem;color:var(--muted)}
+.credits p{margin:3px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.panel h2{font-size:1rem;margin:0 0 6px}
+.panel ul{margin:6px 0 0;padding-left:18px;font-size:.9rem}
+.panel li{margin:6px 0}
+code{font:.86rem ui-monospace,Menlo,Consolas,monospace;background:var(--key);color:var(--ink);padding:1px 5px;border-radius:5px}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:650}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pad.fn{grid-template-columns:repeat(5,1fr)}
+button.k{font:600 1.1rem system-ui,sans-serif;min-height:46px;border:0;border-radius:10px;background:var(--key);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.k:active{filter:brightness(.9)}
+button.op{background:var(--op)}
+.fn button.k{font-size:.92rem;min-height:40px}
+button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
+#hist{list-style:none;margin:8px 0 0;padding:0}
+#hist li{padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel);cursor:pointer;font:.85rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+#hist small{display:block;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>OmegaCalc<span class="ver">v1.0.1</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+<div class="layout">
+<section>
+  <div class="row"><input id="expr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3{3}3, f_w(3), ackermann(5)…" aria-label="Expression"><button class="go" id="go" type="button">Evaluate</button></div>
+  <label class="sec" for="out">Output:</label>
+  <div id="out" role="status" aria-live="polite">Type an expression above and press Evaluate.</div>
+  <div id="meta"></div>
+  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="b">Up-arrows</option><option value="a">Up-arrows (↑ symbols)</option><option value="p">PowiainaNum / scientific</option></select></div>
+  <details>
+    <summary>Keypad</summary>
+    <div id="keypad">
+<div class="pad fn">
+  <button class="k" data-ins="!">n!</button>
+  <button class="k" data-ins="sqrt(">√</button>
+  <button class="k" data-ins="gcd(">gcd</button>
+  <button class="k" data-ins="%">mod</button>
+  <button class="k" data-ins="ans">ans</button>
+  <button class="k" data-ins="{">{</button>
+  <button class="k" data-ins="}">}</button>
+  <button class="k" data-ins="f(">f(</button>
+  <button class="k" data-ins="w">w</button>
+  <button class="k" data-ins=",">,</button>
+  <button class="k" data-ins="^^">↑↑</button>
+  <button class="k" data-ins="^^^">↑↑↑</button>
+  <button class="k" data-ins="^2">x²</button>
+  <button class="k" data-ins="10^">10ˣ</button>
+  <button class="k" data-ins="e">e</button>
+  <button class="k" data-ins="1/">1/x</button>
+  <button class="k" data-ins="log10(">log</button>
+  <button class="k" data-ins="ln(">ln</button>
+  <button class="k" data-ins="ackermann(">Ack</button>
+  <button class="k" data-ins="approximateFGH(">≈FGH</button>
+</div>
+<div class="pad" id="keys">
+  <button class="k op" data-act="clear">C</button>
+  <button class="k op" data-ins="(">(</button>
+  <button class="k op" data-ins=")">)</button>
+  <button class="k op" data-act="back">⌫</button>
+  <button class="k" data-ins="7">7</button><button class="k" data-ins="8">8</button><button class="k" data-ins="9">9</button><button class="k op" data-ins="/">÷</button>
+  <button class="k" data-ins="4">4</button><button class="k" data-ins="5">5</button><button class="k" data-ins="6">6</button><button class="k op" data-ins="*">×</button>
+  <button class="k" data-ins="1">1</button><button class="k" data-ins="2">2</button><button class="k" data-ins="3">3</button><button class="k op" data-ins="-">−</button>
+  <button class="k" data-ins="0">0</button><button class="k" data-ins=".">.</button><button class="k op" data-ins="^">^</button><button class="k op" data-ins="+">+</button>
+  <button class="k eq" data-act="eval">=</button>
+</div>
+    </div>
+  </details>
+  <details>
+    <summary>History</summary>
+    <ul id="hist"></ul>
+  </details>
+  <div class="credits">
+    <p>Created by <a href="https://demonin.com" rel="noopener">Demonin</a> (OmniCalc, v1.0.13 at the time). OmegaCalc is a rebuild of it.</p>
+    <p>ExpantaNum by <a href="https://github.com/Naruyoko/ExpantaNum.js" rel="noopener">Naruyoko</a>, used by the original OmniCalc.</p>
+    <p>ExpantaNum formatting by CloudyTheConqueror, using PsiCubed’s letter notation. FGH calculation in the original was taken from weee50’s Hardy Hierarchy Calculator.</p>
+    <p>Numbers in OmegaCalc are handled by <a href="https://github.com/VeryrrDefine/PowiainaNum.js" rel="noopener">PowiainaNum.js</a> by VeryrrDefine, plus exact BigInt math while results are small.</p>
+    <p>Rebuilt with help from Claude, an AI assistant made by Anthropic.</p>
+  </div>
+  <details>
+    <summary>Changelog</summary>
+    <ul>
+      <li><b>v1.0.1:</b> arrow counts are no longer capped (<code>3{1000}3</code>, <code>3{10^15}3</code> and <code>3^^^^^^^^3</code> all work, as far as PowiainaNum can go). New blue-purple default theme with a theme switcher.</li>
+      <li><b>v1.0.0:</b> first OmegaCalc release. PowiainaNum replaces ExpantaNum. Exact answers for small results, 30 leading digits for huge powers, factorials and tetration, scientific input like <code>1.5e300</code>, <code>x**y</code>, three number formats, mobile keypad and history.</li>
+    </ul>
+  </details>
+</section>
+<aside class="panel">
+  <h2>List of functions</h2>
+  <ul>
+    <li><b>Operations:</b> <code>x+y</code>, <code>x-y</code>, <code>x*y</code>, <code>x/y</code>, <code>x^y</code> (or <code>x**y</code>), <code>x%y</code></li>
+    <li><code>x^^y</code>, <code>x^^^y</code>, etc. for hyperoperators</li>
+    <li><code>x{n}y</code> also works for hyperoperators, with any arrow count (even <code>x{10^15}y</code>)</li>
+    <li><code>x!</code> for factorials</li>
+    <li><b>FGH:</b> <code>f_n(x)</code>. n can be any whole number, <code>w</code>, <code>w+1</code>, <code>w*2</code>, <code>w^2</code>, <code>w^w</code>…</li>
+    <li><b>Functions:</b></li>
+    <li><code>log10(x)</code> for log base 10, <code>ln(x)</code> for natural log, <code>log(x,b)</code> for any base</li>
+    <li><code>ackermann(x)</code> for the 1-input Ackermann function</li>
+    <li><code>approximateFGH(x)</code> to get the approximate FGH equivalent of a number</li>
+    <li><code>sqrt(x)</code>, <code>gcd(a,b)</code>, <code>ans</code> for the last result</li>
+  </ul>
+</aside>
+</div>
+</main>
+<script>
+/* PowiainaNum.js 0.2.22 by VeryrrDefine, compiled from the uploaded TypeScript source */
+const PowiainaNum=(function(){
+/* Author: VeryrrDefine 0.2.16*/
+var _a;
+//#endregion
+//#region constants
+const powiainaNumError = "[PowiainaNum 0.2 error]";
+const MSI = 9007199254740991;
+const MSI_LOG10 = 15.954589770191003;
+const MSI_REC = 1.1102230246251568e-16;
+const LONG_STRING_MIN_LENGTH = 17;
+const EXP_E_REC = 1.444667861009766;
+const isPowiainaNum = /^(PN)?[\/\-\+]*(Infinity|NaN|(P+|P\^\d+ )?(10(\^+|\{([1-9]\d*|!)(,([1-9]\d*|!))?(,[1-9]\d*)?\})|\(10(\^+|\{([1-9]\d*|!)(,([1-9]\d*|!))?(,[1-9]\d*)?\})\)\^[1-9]\d*\x20*)*((\d+(\.\d*)?|\d*\.\d+)?([Ee][-\+]*))*(0|\d+(\.\d*)?|\d*\.\d+))$/;
+const BE_REGEX = /^((\d+(\.\d*)?|\d*\.\d+)?([EeFf]([-\+]?)))*(0|\d+(\.\d*)?|\d*\.\d+)$/;
+//#endregion
+//#region some useful functions
+function newOperator(r, a = 0, e = 1, m = 1) {
+    return {
+        repeat: r,
+        arrow: a,
+        expans: e,
+        megota: m,
+        valuereplaced: a == Infinity ? 0 : e == Infinity ? 1 : -1,
+    };
+}
+function removeCommasOutsideBraces(input) {
+    let result = "";
+    let inBraces = false;
+    for (let i = 0; i < input.length; i++) {
+        const char = input[i];
+        if (char === "{") {
+            inBraces = true;
+            result += char;
+        }
+        else if (char === "}") {
+            inBraces = false;
+            result += char;
+        }
+        else if (char === ",") {
+            // 只有在花括号内部才保留逗号
+            if (inBraces) {
+                result += char;
+            }
+            // 如果在花括号外部，就不添加到结果中（相当于删除）
+        }
+        else {
+            result += char;
+        }
+    }
+    return result;
+}
+function isIBreakEternity(obj) {
+    if (obj === null || typeof obj !== "object")
+        return false;
+    if (!("mag" in obj && typeof obj.mag == "number"))
+        return false;
+    if (!("layer" in obj && typeof obj.layer == "number"))
+        return false;
+    if (!("sign" in obj && typeof obj.sign == "number"))
+        return false;
+    return true;
+}
+// parse 0.1.x PowiainaNum.js string
+function parseLegacyPowiainaNumString(str) {
+    const pattern = /l(\d+)\s+s(\d+)\s+a(\[.*\])/;
+    const match = str.match(pattern);
+    try {
+        if (match) {
+            return {
+                lValue: parseInt(match[1]),
+                sValue: parseInt(match[2]),
+                array: JSON.parse(match[3]),
+            };
+        }
+    }
+    catch {
+        return null;
+    }
+    return null;
+}
+function compareTuples(...tuples) {
+    for (let i = 0; i < Math.min(tuples[0].length, tuples[1].length); i++) {
+        const a = tuples[0][i];
+        const b = tuples[1][i];
+        if (a < b)
+            return -1;
+        if (a > b)
+            return 1;
+    }
+    return 0;
+}
+function replaceETo10(str) {
+    // 使用正则表达式匹配 (e^数字) 的模式
+    // 正则解释：\(e\^(\d+)\) 匹配 (e^数字)，其中 \d+ 匹配一个或多个数字
+    return str
+        .replace(/\(e\^(\d+)\)/g, "(10^)^$1 ")
+        .replace(/(\d+)[Pp][Tt]/g, "(10^)^$1 ");
+}
+/**
+ * 把一个字符串很长的数进行以10为底的对数
+ * @param str 被进行的字符串
+ * @returns 字符串以10为底的对数；
+ */
+function log10LongString(str) {
+    return (Math.log10(Number(str.substring(0, LONG_STRING_MIN_LENGTH))) +
+        (str.length - LONG_STRING_MIN_LENGTH));
+}
+// Code from break_eternity.js
+function f_gamma(n) {
+    if (!isFinite(n)) {
+        return n;
+    }
+    if (n < -50) {
+        if (n === Math.trunc(n)) {
+            return Number.NEGATIVE_INFINITY;
+        }
+        return 0;
+    }
+    let scal1 = 1;
+    while (n < 10) {
+        scal1 = scal1 * n;
+        ++n;
+    }
+    n -= 1;
+    let l = 0.9189385332046727; //0.5*Math.log(2*Math.PI)
+    l = l + (n + 0.5) * Math.log(n);
+    l = l - n;
+    const n2 = n * n;
+    let np = n;
+    l = l + 1 / (12 * np);
+    np = np * n2;
+    l = l - 1 / (360 * np);
+    np = np * n2;
+    l = l + 1 / (1260 * np);
+    np = np * n2;
+    l = l - 1 / (1680 * np);
+    np = np * n2;
+    l = l + 1 / (1188 * np);
+    np = np * n2;
+    l = l - 691 / (360360 * np);
+    np = np * n2;
+    l = l + 7 / (1092 * np);
+    np = np * n2;
+    l = l - 3617 / (122400 * np);
+    return Math.exp(l) / scal1;
+}
+const f_maglog10 = function (n) {
+    return Math.sign(n) * Math.log10(Math.abs(n));
+};
+const _EXPN1 = 0.36787944117144232159553; // exp(-1)
+const OMEGA = 0.56714329040978387299997; // W(1, 0)
+//from https://math.stackexchange.com/a/465183
+// The evaluation can become inaccurate very close to the branch point
+// Evaluates W(x, 0) if principal is true, W(x, -1) if principal is false
+function f_lambertw(z, t = 1e-10, pr = true) {
+    const tol = t;
+    const principal = pr;
+    let w;
+    let wn;
+    if (!Number.isFinite(z)) {
+        return z;
+    }
+    if (principal) {
+        if (z === 0) {
+            return z;
+        }
+        if (z === 1) {
+            return OMEGA;
+        }
+        if (z < 10) {
+            w = 0;
+        }
+        else {
+            w = Math.log(z) - Math.log(Math.log(z));
+        }
+    }
+    else {
+        if (z === 0)
+            return -Infinity;
+        if (z <= -0.1) {
+            w = -2;
+        }
+        else {
+            w = Math.log(-z) - Math.log(-Math.log(-z));
+        }
+    }
+    for (let i = 0; i < 100; ++i) {
+        wn = (z * Math.exp(-w) + w * w) / (w + 1);
+        if (Math.abs(wn - w) < tol * Math.abs(wn)) {
+            return wn;
+        }
+        else {
+            w = wn;
+        }
+    }
+    throw Error("Iteration failed to converge: ".concat(z.toString())); //return Number.NaN;
+}
+function isTwoLengthArray(x) {
+    return x.length == 2;
+}
+function isTwoNumberArray(x) {
+    return typeof x[0] === "number" && typeof x[1] === "number";
+}
+function isExpantaNumArray(x) {
+    if (!Array.isArray(x))
+        return false;
+    for (let i = 0; i < x.length; i++) {
+        const arr = x[i];
+        if (!Array.isArray(arr))
+            return false;
+        if (!isTwoLengthArray(arr))
+            return false;
+        if (!isTwoNumberArray(arr))
+            return false;
+    }
+    return true;
+}
+function replaceXToInfinity(x) {
+    if (x === "x")
+        return Infinity;
+    return x;
+}
+function isFourLengthArray(x) {
+    return x.length == 4;
+}
+function isFourNumberArray(x) {
+    if (typeof x[0] == "number" &&
+        typeof x[1] == "number" &&
+        typeof x[2] == "number" &&
+        typeof x[3] == "number") {
+        return true;
+    }
+    return false;
+}
+function isFourArrayWithFirstTermX(x) {
+    if (x[0] === "x" &&
+        typeof x[1] == "number" &&
+        typeof x[2] == "number" &&
+        typeof x[3] == "number") {
+        return true;
+    }
+    return false;
+}
+function isFourArrayWithThirdTermX(x) {
+    if (typeof x[0] == "number" &&
+        typeof x[1] == "number" &&
+        x[2] == "x" &&
+        typeof x[3] == "number") {
+        return true;
+    }
+    return false;
+}
+function isPowiainaNum01XArray(x) {
+    if (!Array.isArray(x))
+        return false;
+    if (typeof x[0] != "number")
+        return false;
+    for (let i = 1; i < x.length; i++) {
+        let b = x[i];
+        if (!Array.isArray(b))
+            return false;
+        if (!isFourLengthArray(b))
+            return false;
+        if (!isFourNumberArray(b) &&
+            !isFourArrayWithFirstTermX(b) &&
+            !isFourArrayWithThirdTermX(b))
+            return false;
+    }
+    return true;
+}
+function countLeadingZerosAfterDecimal(numStr) {
+    const match = numStr.match(/^0\.(0*)[1-9]/);
+    return match ? match[1].length : 0;
+}
+/*
+function countLeadingZerosAfterDecimal(numStr) {
+    const match = numStr.match(/^0\.(0*)[1-9]/);
+    return match ? match[1].length : 0;
+}
+*/
+//from https://github.com/scipy/scipy/blob/8dba340293fe20e62e173bdf2c10ae208286692f/scipy/special/lambertw.pxd
+// The evaluation can become inaccurate very close to the branch point
+// at ``-1/e``. In some corner cases, `lambertw` might currently
+// fail to converge, or can end up on the wrong branch.
+// Evaluates W(x, 0) if principal is true, W(x, -1) if principal is false
+function d_lambertw(z, tol = 1e10, principal = true) {
+    z = new PowiainaNum(z);
+    let w;
+    if (!z.isFinite())
+        return z;
+    if (principal) {
+        if (z.eq(PowiainaNum.ZERO))
+            return z;
+        if (z.eq(PowiainaNum.ONE))
+            return new PowiainaNum(OMEGA);
+        w = PowiainaNum.log(z);
+    }
+    else {
+        if (z.eq(PowiainaNum.ZERO))
+            return PowiainaNum.NEGATIVE_INFINITY.clone();
+        w = PowiainaNum.log(z.neg());
+    }
+    for (let i = 0; i < 100; ++i) {
+        let ew = w.neg().exp();
+        let wewz = w.sub(z.mul(ew));
+        let dd = w
+            .add(PowiainaNum.ONE)
+            .sub(w.add(2).mul(wewz).div(PowiainaNum.mul(2, w).add(2)));
+        if (dd.eq(PowiainaNum.ZERO))
+            return w;
+        let wn = w.sub(wewz.div(dd));
+        if (PowiainaNum.abs(wn.sub(w)).lt(PowiainaNum.abs(wn).mul(tol)))
+            return wn;
+        w = wn;
+    }
+    throw Error("Iteration failed to converge: " + z);
+}
+function arraySortFunction(a, b) {
+    return compareTuples([a.megota, a.expans, a.arrow], [b.megota, b.expans, b.arrow]);
+}
+/**
+ * Merge arrays in arrow,expans,megota is all same.
+ * @param x an object has `array` key.
+ */
+function mergeSameArrays(x) {
+    for (let i = 1; i < x.array.length - 1; ++i) {
+        if (x.array[i].arrow == x.array[i + 1].arrow &&
+            x.array[i].expans == x.array[i + 1].expans &&
+            x.array[i].megota == x.array[i + 1].megota) {
+            // same array's merge
+            x.array[i].repeat += x.array[i + 1].repeat;
+            x.array.splice(i + 1, 1);
+            --i;
+        }
+    }
+}
+function arrFracParaInv(x, y, res2) {
+    const res = new PowiainaNum(x)
+        .pow(new PowiainaNum(res2).sub(y).add(1))
+        .mul(new PowiainaNum(2).pow(new PowiainaNum(y).sub(res2)));
+    return res;
+}
+function arrFracPara(x, y, z) {
+    const lg2 = new PowiainaNum(2).logBase(x);
+    return new PowiainaNum(y)
+        .sub(1)
+        .add(new PowiainaNum(z).logBase(x).sub(lg2).div(new PowiainaNum(1).sub(lg2)));
+}
+function arrowpsdInv(base, height, res4) {
+    const x = new PowiainaNum(base);
+    const y = new PowiainaNum(height);
+    const z = new PowiainaNum(res4);
+    const res = arrFracParaInv(x, y, new PowiainaNum(z).omegalog(x.toNumber()));
+    if (z.gt(x)) {
+        let add2handled = arrowpsdInv(x, y.add(1), z);
+        let handled = add2handled.sub(2);
+        let bottom = arrowpsdInv(x, y, x);
+        let top = x.clone();
+        const anylog2 = handled.pow_base(top.div(bottom)).mul(bottom);
+        return arrowpsd(x, y, anylog2);
+    }
+    return res;
+}
+function arrowpsd(base, height, other) {
+    const x = new PowiainaNum(base);
+    const y = new PowiainaNum(height);
+    const z = new PowiainaNum(other);
+    if (y.isInt())
+        return PowiainaNum.arrow(x, y, z);
+    if (z.gt(x)) {
+        let anylog2 = arrowpsdInv(x, y, z);
+        let bottom = arrowpsdInv(x, y, x);
+        let top = x.clone();
+        const handled = anylog2.div(bottom).logBase(top.div(bottom));
+        return arrowpsd(x, y.add(1), PowiainaNum.add(2, handled));
+    }
+    return PowiainaNum.arrFrac(x, arrFracPara(x, y, z));
+}
+function log10PosBigInt(input) {
+    var exp = BigInt(64);
+    while (input >= BigInt(1) << exp)
+        exp *= BigInt(2);
+    var expdel = exp / BigInt(2);
+    while (expdel > BigInt(0)) {
+        if (input >= BigInt(1) << exp)
+            exp += expdel;
+        else
+            exp -= expdel;
+        expdel /= BigInt(2);
+    }
+    var cutbits = exp - BigInt(54);
+    var firstbits = input >> cutbits;
+    return (Math.log10(Number(firstbits)) + (Math.LOG10E / Math.LOG2E) * Number(cutbits));
+}
+//#endregion
+class PowiainaNum {
+    /**
+     * Constructor of PowiainaNum class,
+     * If no arguments, return `PowiainaNum.NaN`.
+     */
+    constructor(arg1) {
+        this[_a] = "PowiainaNum";
+        this.array = [{ arrow: 0, expans: 1, megota: 1, repeat: NaN }];
+        this.small = false;
+        this.sign = 0;
+        this.layer = 0;
+        if (PowiainaNum.blankArgumentConstructorReturnZero) {
+            this.resetFromObject(PowiainaNum.ZERO);
+        }
+        try {
+            if (typeof arg1 == "undefined") {
+            }
+            else if (typeof arg1 == "number") {
+                let obj = PowiainaNum.fromNumber(arg1);
+                this.resetFromObject(obj);
+            }
+            else if (typeof arg1 == "object") {
+                let obj = PowiainaNum.fromObject(arg1);
+                this.resetFromObject(obj);
+            }
+            else if (typeof arg1 == "string") {
+                let obj = PowiainaNum.fromString(arg1);
+                this.resetFromObject(obj);
+            }
+            else if (typeof arg1 == "bigint") {
+                let obj = PowiainaNum.fromBigInt(arg1);
+                this.resetFromObject(obj);
+            }
+            else {
+                let isn = arg1;
+            }
+        }
+        catch (e) {
+            console.error("Malformed input");
+            console.error(e);
+            if (PowiainaNum.throwErrorOnResultNaN && PowiainaNum.isNaN(this))
+                throw new Error("NaN");
+        }
+    }
+    //#region 4 Basic calculates.
+    /**
+     * Addition
+     * @returns the sum of `this` and `other`
+     */
+    add(other) {
+        let x = this.clone().normalize();
+        let y = new PowiainaNum(other);
+        // inf + -inf = nan
+        if ((x.eq(PowiainaNum.POSITIVE_INFINITY) &&
+            y.eq(PowiainaNum.NEGATIVE_INFINITY)) ||
+            (x.eq(PowiainaNum.NEGATIVE_INFINITY) &&
+                y.eq(PowiainaNum.POSITIVE_INFINITY))) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        // inf & nan check
+        if (!x.isFinite())
+            return x.clone();
+        if (!y.isFinite())
+            return y.clone();
+        // if x or y = 0, return other.
+        if (x.isZero())
+            return y.clone();
+        if (y.isZero())
+            return x.clone();
+        // x+ -x = 0
+        if (x.sign == -y.sign &&
+            (function () {
+                let a = x.abs();
+                let b = y.abs();
+                return a.eq(b);
+            })())
+            return PowiainaNum.ZERO.clone();
+        // Run pure number calculates in there
+        if (x.abs().lt(MSI) && y.abs().lt(MSI)) {
+            if (x.abs().gte(MSI_REC) && y.abs().gte(MSI_REC))
+                return PowiainaNum.fromNumber(x.toNumber() + y.toNumber());
+        }
+        // calculate anything > e9e15 or <e-9e15, take absval bigger.
+        if (x.abs().lt(PowiainaNum.E_MSI_REC) ||
+            x.abs().gt(PowiainaNum.E_MSI) ||
+            y.abs().lt(PowiainaNum.E_MSI_REC) ||
+            y.abs().gt(PowiainaNum.E_MSI)) {
+            let a = x.maxabs(y);
+            if (x.abs().eq(a))
+                return x;
+            if (y.abs().eq(a))
+                return y;
+            return y;
+        }
+        if (x.sign == -1) {
+            return x.neg().add(y.neg()).neg();
+        }
+        // if ((x.sign==1&&y.sign==-1&&x.lt(y.abs()))  ) return y.neg().add(x.neg()).neg();
+        let a, b; //a=bigger, b=smaller
+        if (x.cmpabs(y) > 0) {
+            a = x;
+            b = y;
+        }
+        else {
+            b = x;
+            a = y;
+        }
+        let temp = a.toNumber() + b.toNumber();
+        if (isFinite(temp) && temp !== 0) {
+            return PowiainaNum.fromNumber(temp);
+        }
+        let signMult = 1;
+        /**Calculate numbers [1, 9e15] (useless) */
+        if (!a.small &&
+            !b.small &&
+            !a.array[1]?.repeat &&
+            !b.array[1]?.repeat &&
+            a.sign == b.sign) {
+            return new PowiainaNum((a.array[0].repeat + b.array[0].repeat) * a.sign);
+        }
+        // Calculate a & b's 10-logarithm
+        const alog10 = (a.small ? -1 : 1) *
+            (a.array[1]?.repeat ? a.array[0].repeat : Math.log10(a.array[0].repeat));
+        const blog10 = (b.small ? -1 : 1) *
+            (b.array[1]?.repeat ? b.array[0].repeat : Math.log10(b.array[0].repeat));
+        if (alog10 - blog10 > MSI_LOG10)
+            return a;
+        /**
+         * Offset, a number can make 10^ a+off calculatable not very small or big
+         */
+        const offset = -Math.floor(alog10); //a number can make a+off in [0,1)
+        let resultLogarithm = 0;
+        /** 10^(a+off) + 10^(b+off). */
+        let offsetedResult = a.sign * 10 ** (alog10 + offset) + b.sign * 10 ** (blog10 + offset);
+        if (offsetedResult > 0)
+            resultLogarithm = Math.log10(offsetedResult) - offset;
+        if (offsetedResult < 0) {
+            resultLogarithm = Math.log10(-offsetedResult) - offset;
+            signMult *= -1;
+        }
+        if (offsetedResult == 0)
+            return PowiainaNum.ZERO.clone();
+        let resultPN = PowiainaNum.NaN.clone();
+        resultPN.sign = 1;
+        /** abs(resultLogarithm) > 15.9, use 10^x form. */
+        if (resultLogarithm > MSI_LOG10 || resultLogarithm < -MSI_LOG10) {
+            resultPN.array = [newOperator(resultLogarithm, 0), newOperator(1, 1)];
+            /**otherwise, use 10** abs(resultLogarithm) */
+        }
+        else {
+            resultPN.array = [newOperator(10 ** Math.abs(resultLogarithm), 0)];
+        }
+        resultPN.small = resultLogarithm < 0 ? true : false;
+        resultPN.sign *= signMult;
+        return resultPN;
+    }
+    static add(t, other) {
+        return new PowiainaNum(t).add(other);
+    }
+    plus(other) {
+        return this.add(other);
+    }
+    static plus(t, other) {
+        return new PowiainaNum(t).add(other);
+    }
+    sub(a) {
+        return this.add(new PowiainaNum(a).neg());
+    }
+    static sub(t, other) {
+        return new PowiainaNum(t).sub(other);
+    }
+    minus(other) {
+        return this.sub(other);
+    }
+    static minus(t, other) {
+        return new PowiainaNum(t).sub(other);
+    }
+    mul(other) {
+        let x = this.clone();
+        let y = new PowiainaNum(other);
+        // inf * -inf = -inf
+        if ((x.eq(PowiainaNum.POSITIVE_INFINITY) &&
+            y.eq(PowiainaNum.NEGATIVE_INFINITY)) ||
+            (y.eq(PowiainaNum.POSITIVE_INFINITY) &&
+                x.eq(PowiainaNum.NEGATIVE_INFINITY)))
+            return PowiainaNum.NEGATIVE_INFINITY.clone();
+        if ((x.isInfiNaN() && y.isZero()) || (y.isInfiNaN() && x.isZero())) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        if (x.eq(PowiainaNum.NEGATIVE_INFINITY) &&
+            y.eq(PowiainaNum.NEGATIVE_INFINITY))
+            return PowiainaNum.POSITIVE_INFINITY.clone();
+        // inf & nan check
+        if (!x.isFinite())
+            return x.clone();
+        if (!y.isFinite())
+            return y.clone();
+        if (x.isZero() || y.isZero())
+            return PowiainaNum.ZERO.clone();
+        // x* x^-1 = 0
+        /* if (x.small==1-y.small&&(function(){
+          let a = x.abs();
+          let b = y.abs();
+          return a.eq(b)
+        })()) return (function () {
+          let a = new PowiainaNum(1);
+          a.sign = x.sign*y.sign as -1|0| 1;
+          return a;
+        })(); */
+        // calculate use number directly using number
+        let t = x.toNumber() * y.toNumber();
+        if (isFinite(t) && t !== 0) {
+            return PowiainaNum.fromNumber(t);
+        }
+        let r;
+        r = x.abs().log10().add(y.abs().log10()).pow10();
+        r.sign = (x.sign * y.sign);
+        return r;
+    }
+    static mul(t, other) {
+        return new PowiainaNum(t).mul(other);
+    }
+    times(other) {
+        return this.mul(other);
+    }
+    static times(t, other) {
+        return new PowiainaNum(t).mul(other);
+    }
+    div(other) {
+        const x = new PowiainaNum(other).rec();
+        return this.mul(x);
+    }
+    static div(t, other) {
+        return new PowiainaNum(t).div(other);
+    }
+    divide(other) {
+        return this.div(other);
+    }
+    static divide(t, other) {
+        return new PowiainaNum(t).div(other);
+    }
+    mod(x) {
+        const other = new PowiainaNum(x);
+        const division = this.div(other);
+        return division.sub(division.floor()).mul(other);
+    }
+    modulus(x) {
+        return this.mod(x);
+    }
+    static mod(x, y) {
+        return new PowiainaNum(x).mod(y);
+    }
+    static modulus(x, y) {
+        return new PowiainaNum(x).mod(y);
+    }
+    //#endregion
+    //#region power
+    /**
+     * @returns 10 to the power of `this`
+     */
+    pow10() {
+        const thisObject = this.clone();
+        // inf & nan check
+        if (!this.isFinite())
+            return this.clone();
+        /** when 10^(t), t<0, use 10^(-t) reciprocate. */
+        if (thisObject.isneg()) {
+            // 10^(-x) = 1/(10^x)
+            thisObject.sign *= -1;
+            return thisObject.pow10().rec();
+        }
+        /**if t lessthan log10 2^1024, use fromNumber. */
+        if (thisObject.lt(308.25471555991675)) {
+            return PowiainaNum.fromNumber(10 ** thisObject.toNumber());
+        }
+        /**calculate directly */
+        if (thisObject.small) {
+            if (thisObject.lt(PowiainaNum.MSI_REC))
+                return PowiainaNum.ONE;
+            return new PowiainaNum(10 ** (thisObject.array[0].repeat ** -1));
+        }
+        /** indistinguishable above 10^^9e15 */
+        if (thisObject.gt(PowiainaNum.TETRATED_MSI))
+            return thisObject;
+        /**otherwise add 10^ directly */
+        thisObject.setOperator((thisObject.array[1]?.repeat ?? 0) + 1, 1);
+        thisObject.normalize();
+        return thisObject;
+    }
+    pow(x) {
+        const other = new PowiainaNum(x);
+        if (this.eq(1))
+            return PowiainaNum.ONE.clone();
+        if (!other.isFinite())
+            return other.clone();
+        if (!this.isFinite())
+            return this.clone();
+        if (this.eq(10))
+            return other.pow10();
+        if (other.isneg())
+            return this.pow(other.neg()).rec();
+        if (this.isneg()) {
+            if (!other.isInt()) {
+                if (other.small) {
+                    if (other.rec().div(2).eq(1)) {
+                        return this.neg().pow(other).neg();
+                    }
+                }
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+            let r = this.abs().pow(other);
+            r.sign = (function () {
+                let a = other.mod(2).round();
+                if (a.eq(0) || a.eq(2))
+                    return 1;
+                return -1;
+            })();
+            return r;
+        }
+        let a = this.toNumber();
+        let b = other.toNumber();
+        let t = a ** b;
+        if (isFinite(t) && t !== 0) {
+            // optimize?
+            return PowiainaNum.fromNumber(t);
+        }
+        if (this.isZero() && other.isZero()) {
+            return PowiainaNum.ONE.clone();
+        }
+        if (this.isZero())
+            return PowiainaNum.ZERO.clone();
+        if (other.isZero())
+            return PowiainaNum.ONE.clone();
+        // if this<0, check other' rec is oddd
+        if (this.gt(0)) {
+            // log10(a^b) = b log10(a)
+            return this.log10().mul(other).pow10();
+        }
+        else if (other.rec().mod(2).eq(1)) {
+            return this.neg().log10().mul(other).pow10().neg();
+        }
+        if (PowiainaNum.throwErrorOnResultNaN)
+            throw new Error("NaN");
+        return PowiainaNum.NaN.clone();
+    }
+    pow_base(x) {
+        const a = new PowiainaNum(x);
+        return a.pow(this);
+    }
+    static pow(t, other) {
+        return new PowiainaNum(t).pow(other);
+    }
+    root(x) {
+        let other = new PowiainaNum(x);
+        return this.pow(other.rec());
+    }
+    static root(t, other) {
+        return new PowiainaNum(t).root(other);
+    }
+    sqrt() {
+        return this.pow(0.5);
+    }
+    static sqrt(t) {
+        return new PowiainaNum(t).sqrt();
+    }
+    cbrt() {
+        return this.abs().root(3).mul(this.sign);
+    }
+    static cbrt(t) {
+        return new PowiainaNum(t).cbrt();
+    }
+    log10() {
+        if (this.isneg()) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        if (this.isZero())
+            return PowiainaNum.NEGATIVE_INFINITY.clone();
+        if (this.small) {
+            let x = this.clone();
+            x.small = !x.small;
+            return x.log10().neg();
+        }
+        if (this.array.length == 1)
+            return new PowiainaNum(Math.log10(this.array[0].repeat));
+        if (this.gte(PowiainaNum.TETRATED_MSI))
+            return this.clone();
+        let x = this.clone();
+        x.array[1].repeat = x.array[1].repeat - 1;
+        x.normalize();
+        return x;
+    }
+    static log10(t) {
+        return new PowiainaNum(t).log10();
+    }
+    log(base = Math.E) {
+        // log_a b = log_x b / log_x a;
+        const other = new PowiainaNum(base);
+        return this.log10().div(other.log10());
+    }
+    static log(t, base = Math.E) {
+        return new PowiainaNum(t).log(base);
+    }
+    log2() {
+        return this.log(2);
+    }
+    static log2(t) {
+        return new PowiainaNum(t).log2();
+    }
+    logBase(a) {
+        return this.log(a);
+    }
+    static logBase(t, base = Math.E) {
+        return new PowiainaNum(t).log(base);
+    }
+    ln() {
+        return this.log();
+    }
+    /**
+     * positive-Log10, Returns the base-10 logarithm of nonnegative Decimals, but returns 0 for negative Decimals.
+     */
+    pLog10() {
+        if (this.isneg())
+            return PowiainaNum.ZERO;
+        return this.log10();
+    }
+    /**
+     * positive-Log10
+     */
+    static pLog10(t) {
+        return new PowiainaNum(t).pLog10();
+    }
+    static exp(x) {
+        let y = new PowiainaNum(x);
+        return y.pow_base(Math.E);
+    }
+    exp() {
+        return this.pow_base(Math.E);
+    }
+    //#endregion
+    //#region some math functions
+    /**
+     * For positive integers, X factorial (written as X!) equals X * (X - 1) * (X - 2) *... * 3 * 2 * 1. 0! equals 1.
+     * This can be extended to real numbers (except for negative integers) via the gamma function, which is what this function does.
+     */
+    //[Code from break_eternity.js]
+    factorial() {
+        if (this.abs().lt(MSI)) {
+            return this.add(1).gamma();
+        }
+        else if (this.abs().lt(PowiainaNum.E_MSI)) {
+            return PowiainaNum.exp(this.mul(this.log10().sub(1)));
+        }
+        else {
+            return PowiainaNum.exp(this);
+        }
+    }
+    static factorial(x) {
+        return new PowiainaNum(x).factorial();
+    }
+    /**
+     * The gamma function extends the idea of factorials to non-whole numbers using some calculus.
+     * Gamma(x) is defined as the integral of t^(x-1) * e^-t dt from t = 0 to t = infinity,
+     * and gamma(x) = (x - 1)! for nonnegative integer x, so the factorial for non-whole numbers is defined using the gamma function.
+     */
+    //[Code from break_eternity.js]
+    //from HyperCalc source code
+    gamma() {
+        if (this.small) {
+            return this.rec();
+        }
+        else if (this.lte(MSI)) {
+            if (this.lt(24)) {
+                return PowiainaNum.fromNumber(f_gamma(this.sign * this.getOperator(0)));
+            }
+            let t = this.getOperator(0) - 1;
+            let l = 0.9189385332046727; //0.5*Math.log(2*Math.PI)
+            l = l + (t + 0.5) * Math.log(t);
+            l = l - t;
+            let n2 = t * t;
+            let np = t;
+            let lm = 12 * np;
+            let adj = 1 / lm;
+            let l2 = l + adj;
+            if (l2 === l) {
+                return PowiainaNum.exp(l);
+            }
+            l = l2;
+            np = np * n2;
+            lm = 360 * np;
+            adj = 1 / lm;
+            l2 = l - adj;
+            if (l2 === l) {
+                return PowiainaNum.exp(l);
+            }
+            l = l2;
+            np = np * n2;
+            lm = 1260 * np;
+            let lt = 1 / lm;
+            l = l + lt;
+            np = np * n2;
+            lm = 1680 * np;
+            lt = 1 / lm;
+            l = l - lt;
+            return PowiainaNum.exp(l);
+        }
+        else if (this.gt(MSI)) {
+            return PowiainaNum.exp(this.mul(this.log().sub(1)));
+        }
+        else {
+            return PowiainaNum.exp(this);
+        }
+    }
+    static gamma(x) {
+        return new PowiainaNum(x).gamma();
+    }
+    /**
+     * The Lambert W function, also called the omega function or product logarithm, is the solution W(x) === x*e^x.
+     * https://en.wikipedia.org/wiki/Lambert_W_function
+     *
+     * This is a multi-valued function in the complex plane, but only two branches matter for real numbers: the "principal branch" W0, and the "non-principal branch" W_-1.
+     * W_0 works for any number >= -1/e, but W_-1 only works for nonpositive numbers >= -1/e.
+     * The "principal" parameter, which is true by default, decides which branch we're looking for: W_0 is used if principal is true, W_-1 is used if principal is false.
+     */
+    //Code from break_eternity.js
+    //Some special values, for testing: https://en.wikipedia.org/wiki/Lambert_W_function#Special_values
+    lambertw(princ = true) {
+        let principal = princ;
+        if (this.lt(-0.3678794411710499)) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone(); //complex
+        }
+        else if (principal) {
+            if (this.abs().lt("1e-300"))
+                return new PowiainaNum(this);
+            else if (this.small) {
+                return PowiainaNum.fromNumber(f_lambertw(this.toNumber()));
+            }
+            else if (this.lt(MSI)) {
+                return PowiainaNum.fromNumber(f_lambertw(this.sign * this.getOperator(0)));
+            }
+            else if (this.lt("eee15")) {
+                return d_lambertw(this);
+            }
+            else {
+                // Numbers this large would sometimes fail to converge using d_lambertw, and at this size this.ln() is close enough
+                return this.log();
+            }
+        }
+        else {
+            if (this.sign === -1) {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone(); //complex
+            }
+            if (this.lt(9e15)) {
+                return PowiainaNum.fromNumber(f_lambertw(this.sign * this.array[0].repeat, 1e-10, false));
+            }
+            else if (this.lt(PowiainaNum.E_MSI)) {
+                return d_lambertw(this, 1e-10, false);
+            }
+            else {
+                return this.neg().rec().lambertw().neg();
+            }
+        }
+    }
+    static lambertw(x, principal = true) {
+        return new PowiainaNum(x).lambertw(principal);
+    }
+    //#endregion
+    //#region Commonly used functions by game
+    // All of these are from break_eternity.js
+    /**
+     * If you're willing to spend 'resourcesAvailable' and want to buy something
+     * with exponentially increasing cost each purchase (start at priceStart,
+     * multiply by priceRatio, already own currentOwned), how much of it can you buy?
+     * Adapted from Trimps source code.
+     *
+     * currentOwned >= priceStart*priceRatio^(return value)
+     */
+    static affordGeometricSeries(resourcesAvailable, priceStart, priceRatio, currentOwned) {
+        return this.affordGeometricSeries_core(new PowiainaNum(resourcesAvailable), new PowiainaNum(priceStart), new PowiainaNum(priceRatio), currentOwned);
+    }
+    static affordGeometricSeries_core(resourcesAvailable, priceStart, priceRatio, currentOwned, withNaNProtect = true) {
+        const actualStart = priceStart.mul(priceRatio.pow(currentOwned));
+        return resourcesAvailable
+            .div(actualStart)
+            .mul(priceRatio.sub(1))
+            .add(1)
+            .clampMin(withNaNProtect ? 1 : -Infinity)
+            .log10()
+            .div(priceRatio.log10())
+            .floor();
+    }
+    /**
+     * How much resource would it cost to buy (numItems) items if you already have currentOwned,
+     * the initial price is priceStart and it multiplies by priceRatio each purchase?
+     *
+     * return value = priceStart*priceRatio^(numItems)
+     */
+    static sumGeometricSeries(numItems, priceStart, priceRatio, currentOwned) {
+        return this.sumGeometricSeries_core(numItems, new PowiainaNum(priceStart), new PowiainaNum(priceRatio), currentOwned);
+    }
+    static sumGeometricSeries_core(numItems, priceStart, priceRatio, currentOwned) {
+        return priceStart
+            .mul(priceRatio.pow(currentOwned))
+            .mul(PowiainaNum.sub(1, priceRatio.pow(numItems)))
+            .div(PowiainaNum.sub(1, priceRatio));
+    }
+    /**
+     * If you're willing to spend 'resourcesAvailable' and want to buy something with additively
+     * increasing cost each purchase (start at priceStart, add by priceAdd, already own currentOwned),
+     * how much of it can you buy?
+     */
+    static affordArithmeticSeries(resourcesAvailable, priceStart, priceAdd, currentOwned) {
+        return this.affordArithmeticSeries_core(new PowiainaNum(resourcesAvailable), new PowiainaNum(priceStart), new PowiainaNum(priceAdd), new PowiainaNum(currentOwned));
+    }
+    static affordArithmeticSeries_core(resourcesAvailable, priceStart, priceAdd, currentOwned) {
+        // n = (-(a-d/2) + sqrt((a-d/2)^2+2dS))/d
+        // where a is actualStart, d is priceAdd and S is resourcesAvailable
+        // then floor it and you're done!
+        const actualStart = priceStart.add(currentOwned.mul(priceAdd));
+        const b = actualStart.sub(priceAdd.div(2));
+        const b2 = b.pow(2);
+        return b
+            .neg()
+            .add(b2.add(priceAdd.mul(resourcesAvailable).mul(2)).sqrt())
+            .div(priceAdd)
+            .floor();
+    }
+    /**
+     * How much resource would it cost to buy (numItems) items if you already have currentOwned,
+     * the initial price is priceStart and it adds priceAdd each purchase?
+     * Adapted from http://www.mathwords.com/a/arithmetic_series.htm
+     */
+    static sumArithmeticSeries(numItems, priceStart, priceAdd, currentOwned) {
+        return this.sumArithmeticSeries_core(new PowiainaNum(numItems), new PowiainaNum(priceStart), new PowiainaNum(priceAdd), new PowiainaNum(currentOwned));
+    }
+    static sumArithmeticSeries_core(numItems, priceStart, priceAdd, currentOwned) {
+        const actualStart = priceStart.add(currentOwned.mul(priceAdd)); // (n/2)*(2*a+(n-1)*d)
+        return numItems
+            .div(2)
+            .mul(actualStart.mul(2).add(numItems.sub(1).mul(priceAdd)));
+    }
+    //#endregion
+    //#region higher calculates
+    //#region Tetration
+    // Code from ExpantaNum.js
+    tetrate(other2, payload = 1) {
+        const t = this.clone();
+        let other = new PowiainaNum(other2);
+        const payl = new PowiainaNum(payload);
+        if (t.isNaN() || other.isNaN() || payl.isNaN()) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        if (t.eq(1))
+            return PowiainaNum.ONE.clone();
+        if (payl.neq(PowiainaNum.ONE) && t.gte(EXP_E_REC)) {
+            other = other.add(payl.slog(t));
+        }
+        let negln;
+        if (other.isInfi() && other.sign > 0) {
+            if (t.gte(EXP_E_REC))
+                return PowiainaNum.POSITIVE_INFINITY.clone();
+            negln = this.log().neg();
+            return negln.lambertw().div(negln);
+        }
+        if (other.lte(-2)) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        if (t.isZero()) {
+            if (other.isZero()) {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+            if (other.gte(MSI / 2) || other.toNumber() % 2 == 0)
+                return PowiainaNum.ZERO.clone();
+            return PowiainaNum.ONE.clone();
+        }
+        if (t.eq(PowiainaNum.ONE)) {
+            if (other.eq(PowiainaNum.ONE.neg())) {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+            return PowiainaNum.ONE.clone();
+        }
+        if (other.eq(PowiainaNum.ONE.neg()))
+            return PowiainaNum.ZERO.clone();
+        if (other.eq(PowiainaNum.ZERO))
+            return PowiainaNum.ONE.clone();
+        if (other.eq(PowiainaNum.ONE))
+            return t;
+        if (other.eq(2))
+            return t.pow(t);
+        if (t.eq(2)) {
+            if (other.eq(3))
+                return PowiainaNum.fromNumber(16);
+            if (other.eq(4))
+                return PowiainaNum.fromNumber(65536);
+        }
+        const m = t.max(other);
+        if (m.gt(PowiainaNum.PENTATED_MSI))
+            return m;
+        if (m.gt(PowiainaNum.TETRATED_MSI) || other.gt(MSI)) {
+            if (this.lt(EXP_E_REC)) {
+                negln = t.ln().neg();
+                return negln.lambertw().div(negln);
+            }
+            let j = t.slog(10).add(other);
+            j.setOperator(j.getOperator(2) + 1, 2);
+            j.normalize();
+            return j;
+        }
+        let y = other.toNumber();
+        let f = Math.floor(y);
+        let r = t.pow(y - f);
+        let l = PowiainaNum.NaN;
+        let i = 0;
+        for (let w = PowiainaNum.E_MSI.clone(); f !== 0 && r.lt(w) && i < 100; ++i) {
+            if (f > 0) {
+                r = t.pow(r);
+                if (l.eq(r)) {
+                    f = 0;
+                    break;
+                }
+                l = r;
+                --f;
+            }
+            else {
+                r = r.log(t);
+                if (l.eq(r)) {
+                    f = 0;
+                    break;
+                }
+                l = r;
+                ++f;
+            }
+        }
+        if (i == 100 || this.lt(EXP_E_REC))
+            f = 0;
+        r.setOperator(r.getOperator(1) + f, 1);
+        r.normalize();
+        return r;
+    }
+    tetr(other2, payload = 1) {
+        return this.tetrate(other2, payload);
+    }
+    // Code from ExpantaNum.js
+    slog(base = 10) {
+        let x = this.clone();
+        const b = new PowiainaNum(base);
+        if (x.isInfiNaN())
+            return x;
+        if (b.isNaN())
+            return b;
+        if (b.isInfi())
+            return PowiainaNum.ZERO.clone();
+        if (x.isZero())
+            return PowiainaNum.ONE.clone();
+        if (x.eq(PowiainaNum.ONE))
+            return PowiainaNum.ZERO.clone();
+        if (x.eq(b))
+            return PowiainaNum.ONE.clone();
+        if (b.lt(EXP_E_REC)) {
+            let a = b.tetrate(Infinity);
+            if (x.eq(a))
+                return PowiainaNum.POSITIVE_INFINITY.clone();
+            if (x.gt(a)) {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+        }
+        if (x.max(b).gt(PowiainaNum.PENTATED_MSI)) {
+            if (x.gt(b))
+                return x;
+            return PowiainaNum.ZERO.clone();
+        }
+        if (x.max(b).gt(PowiainaNum.TETRATED_MSI)) {
+            if (x.gt(b)) {
+                x.setOperator(x.getOperator(2) - 1, 2);
+                x.normalize();
+                return x.sub(x.getOperator(1));
+            }
+        }
+        if (x.lt(PowiainaNum.ZERO.clone()))
+            return b.pow(x).sub(2);
+        // base^base^... = x? (? bases)
+        let r = 0;
+        // 计算x与base的差距
+        let t = x.getOperator(1) - b.getOperator(1);
+        if (t > 3) {
+            let l = t - 3;
+            r += l;
+            x.setOperator(x.getOperator(1) - l, 1);
+        }
+        // 假设b=3， x=1e19
+        for (let i = 0; i < 100; ++i) {
+            if (x.lt(PowiainaNum.ZERO)) {
+                x = PowiainaNum.pow(base, x);
+                --r;
+            }
+            else if (x.lte(1)) {
+                // 第五次，进入此处
+                // 结果=4+0.08795395574340908-1=3.087953...
+                // 验算3**3**3**(3**.08795395574340908)=10000000000000720000,符合预期
+                return new PowiainaNum(r + x.toNumber() - 1);
+            }
+            else {
+                // 第1-4次迭代，进入此处
+                ++r;
+                x = PowiainaNum.log(x, base);
+                // 第一次：r = 1, x = log_3(1e19) ~ 39.822162211498316
+                // 第二次：r = 2, x = log_3(39.822...) ~ 3.353706885314807
+                // 第三次：r = 3, x = log_3(3.3537...) ~ 1.1014497830508163
+                // 第四次：r = 4, x = log_3(1.1014...) ~ 0.08795395574340908
+            }
+        }
+        if (x.gt(10))
+            return new PowiainaNum(r);
+        if (PowiainaNum.throwErrorOnResultNaN)
+            throw new Error("NaN");
+        return PowiainaNum.NaN.clone();
+    }
+    static tetrate(t, other2, payload = 1) {
+        return new PowiainaNum(t).tetrate(other2, payload);
+    }
+    ssqrt() {
+        const x = this.clone();
+        if (x.lt(1 / EXP_E_REC)) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        if (!x.isFinite())
+            return x;
+        if (x.gt(PowiainaNum.TETRATED_MSI))
+            return x;
+        if (x.gt(PowiainaNum.EE_MSI)) {
+            x.setOperator(x.getOperator(1) - 1, 1);
+            return x;
+        }
+        // use lambertw
+        const l = x.ln();
+        return l.div(l.lambertw());
+    }
+    tetrate_10() {
+        return PowiainaNum.tetrate(10, this);
+    }
+    static tetrate_10(other2) {
+        return PowiainaNum.fromNumber(10).tetrate(other2);
+    }
+    /**
+     * iterated-log
+     *
+     * @example new P("10^10^3").iteratedlog(2,10) == 3
+     */
+    iteratedlog(other2 = 1, base2 = 10) {
+        const t = this.clone();
+        const base = new PowiainaNum(base2);
+        const other = new PowiainaNum(other2);
+        if (other.isZero())
+            return t;
+        if (other.eq(PowiainaNum.ONE))
+            return t.log(base);
+        return base.tetrate(t.slog(base).sub(other));
+    }
+    static iteratedlog(t, other2 = 1, base2 = 10) {
+        return new PowiainaNum(t).iteratedlog(other2, base2);
+    }
+    //#endregion
+    /**
+     * Get the base of operators
+     */
+    static oBase(operators) {
+        return operators[0].repeat;
+    }
+    /**
+     * Only works for operators level < ω.
+     */
+    static omegacollect(operators) {
+        debugger;
+        // const result = {
+        //   bottom: NaN,
+        //   top: NaN,
+        // };
+        let maxWhile = 1000;
+        while (maxWhile--) {
+            let base = PowiainaNum.oBase(operators);
+            if (base >= 10) {
+                // Bottom upgrade mode: add 10^'s.
+                operators[0].repeat = Math.log10(base);
+                PowiainaNum.opSetOperator(operators, PowiainaNum.opGetOperator(operators, 1, 1, 1) + 1, 1, 1, 1);
+            }
+            else {
+                if (operators.length <= 2 && operators[1].repeat == 1) {
+                    return operators;
+                }
+                // Operator upgrade mode:
+                // Check the -2th operator, is repeat >= 2?
+                if (operators[1].repeat >= 2) {
+                    operators[1].arrow++;
+                    operators[0].repeat = operators[1].repeat + Math.log10(base);
+                    operators[1].repeat = 1;
+                }
+                else if (base !== 1) {
+                    operators[1].arrow++;
+                    operators[0].repeat = operators[1].repeat + Math.log10(base);
+                    operators[1].repeat = 1;
+                }
+                else {
+                    // -2th repeat = 1, and base = 1;
+                    operators[1].arrow = operators[2].arrow;
+                }
+                mergeSameArrays({ array: operators });
+            }
+        }
+        return operators;
+    }
+    omegalog(bbase = 10, EPSILON = 1e-6) {
+        const target = this;
+        let dis = target.clone();
+        if (dis.isInfiNaN())
+            return dis;
+        if (dis.gte("10{1,2}e15.954589770191003"))
+            return dis;
+        let base = new PowiainaNum(bbase).clone();
+        if (dis.getOperator(1 / 0) >= 1) {
+            dis.setOperator(dis.getOperator(1 / 0) - 1, 1 / 0, 1, 1);
+            return dis;
+        }
+        // if (dis.layer >= 1) {
+        // dis.layer -= 1
+        // return dis
+        // } else
+        // // @ts-expect-error
+        // if (dis.arr01[dis.array.length - 1][0] >= 98) {
+        //   // @ts-expect-error
+        //   let zero = new PowiainaNum(dis.array[dis.arr01.length - 1][0]);
+        //   return zero;
+        // } else if (target.lt(PowiainaNum.pentate(bbase, 2))) {
+        //   return new PowiainaNum(target).anyarrow_log(3)(bbase);
+        // } else {
+        //   let addTest = 8;
+        //   let target = 0;
+        //   while (addTest >= 10 ** -10) {
+        //     if (PowiainaNum.arrFrac(base, target + addTest).lte(dis)) {
+        //       target += addTest;
+        //     }
+        //     addTest /= 2;
+        //   }
+        //   return new PowiainaNum(target);
+        // }
+        if (bbase == 10) {
+            let clonedOperators = [];
+            for (let i = 0; i < target.array.length; i++) {
+                clonedOperators[i] = {
+                    arrow: target.array[i].arrow,
+                    expans: target.array[i].expans,
+                    megota: target.array[i].megota,
+                    repeat: target.array[i].repeat,
+                    valuereplaced: target.array[i].valuereplaced,
+                };
+            }
+            let result = PowiainaNum.omegacollect(clonedOperators);
+            return new PowiainaNum(result[1].arrow - 1 + Math.log(result[0].repeat / 2) / Math.log(5));
+        }
+        let left = 2;
+        let right = 9007199254740991;
+        let result = NaN;
+        while (left <= right) {
+            const mid = Math.floor((left + right) / 2);
+            const comparison = PowiainaNum.arrFrac(bbase, mid).cmp(target);
+            if (comparison === 0) {
+                return mid;
+            }
+            else if (comparison < 0) {
+                result = mid;
+                left = mid + 1;
+            }
+            else {
+                right = mid - 1;
+            }
+            if (Math.abs(left - right) <= EPSILON) {
+                return mid;
+            }
+        }
+        return result;
+        // if (dis.arr01[dis.array.length - 1][0] >= 98) {
+        //   // @ts-expect-error
+        //   let zero = new PowiainaNum(dis.array[dis.arr01.length - 1][0]);
+        //   return zero;
+        // } else if (target.lt(PowiainaNum.pentate(bbase, 2))) {
+        //   return new PowiainaNum(target).anyarrow_log(3)(bbase);
+        // } else {
+        //   let addTest = 8;
+        //   let target = 0;
+        //   while (addTest >= 10 ** -10) {
+        //     if (PowiainaNum.arrFrac(base, target + addTest).lte(dis)) {
+        //       target += addTest;
+        //     }
+        //     addTest /= 2;
+        //   }
+        //   return new PowiainaNum(target);
+        // }
+    }
+    /**
+     * Arrow operation, return a function
+     * The function has a parameter `other`
+     * call this function returns a powiainanum `this`{`arrow2`}`other`
+     * @param arrows2 arrow count
+     * @returns A function
+     */
+    arrow(arrows2) {
+        const t = this.clone();
+        const arrows = new PowiainaNum(arrows2);
+        if (arrows.lt(PowiainaNum.ZERO)) {
+            console.warn("The arrow is <0 or not a integer, the returned function will return NaN.");
+            return function () {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            };
+        }
+        if (!arrows.isInt()) {
+            return function (other) {
+                return arrowpsd(t, arrows, other);
+            };
+        }
+        if (arrows.eq(0))
+            return function (other) {
+                return t.mul(other);
+            };
+        if (arrows.eq(1))
+            return function (other) {
+                return t.pow(other);
+            };
+        if (arrows.eq(2))
+            return function (other) {
+                return t.tetrate(other);
+            };
+        return function (other2, payload2 = 1, depth = 0) {
+            let other = new PowiainaNum(other2);
+            const payload = new PowiainaNum(payload2);
+            let ctt = PowiainaNum.arrowFuncMap.get(`${t.toString()} ${arrows.toString()} ${other.toString()} ${depth}`);
+            if (ctt)
+                return ctt.clone();
+            let res = (function () {
+                let calcBase;
+                if (t.isNaN() || other.isNaN() || payload.isNaN())
+                    return PowiainaNum.NaN.clone();
+                if (other.lt(PowiainaNum.ZERO))
+                    return PowiainaNum.NaN.clone();
+                if (t.eq(PowiainaNum.ZERO)) {
+                    if (other.eq(PowiainaNum.ONE))
+                        return PowiainaNum.ZERO.clone();
+                    if (PowiainaNum.throwErrorOnResultNaN)
+                        throw new Error("NaN");
+                    return PowiainaNum.NaN.clone();
+                }
+                if (payload.neq(PowiainaNum.ONE))
+                    other = other.add(payload.anyarrow_log(arrows)(t));
+                if (t.eq(PowiainaNum.ONE))
+                    return PowiainaNum.ONE.clone();
+                if (other.eq(PowiainaNum.ZERO))
+                    return PowiainaNum.ONE.clone();
+                if (other.eq(PowiainaNum.ONE))
+                    return t.clone();
+                // arrow > 9e15, that using 10{x}, x=arrow;
+                if (arrows.gt(PowiainaNum.MSI)) {
+                    calcBase = arrows.clone();
+                    calcBase.setOperator(calcBase.getOperator(Infinity) + 1, Infinity);
+                    return calcBase;
+                }
+                let arrowsNum = arrows.toNumber();
+                // arrow < 9e15
+                // 10{x}2 = 10{x-1}10
+                if (other.eq(2))
+                    return t.arrow(arrowsNum - 1)(t, payload, depth + 1);
+                if (t.max(other).gt(PowiainaNum.arrowMSI(arrowsNum + 1)))
+                    return t.max(other);
+                if (t.gt(PowiainaNum.arrowMSI(arrowsNum)) || other.gt(MSI)) {
+                    if (t.gt(PowiainaNum.arrowMSI(arrowsNum))) {
+                        calcBase = t.clone();
+                        calcBase.setOperator(calcBase.getOperator(arrowsNum) - 1, arrowsNum);
+                        calcBase.normalize();
+                    }
+                    else if (t.gt(PowiainaNum.arrowMSI(arrowsNum - 1))) {
+                        calcBase = new PowiainaNum(t.getOperator(arrowsNum - 1));
+                    }
+                    else {
+                        calcBase = PowiainaNum.ZERO;
+                    }
+                    let j = calcBase.add(other);
+                    j.setOperator(j.getOperator(arrowsNum) + 1, arrowsNum);
+                    j.normalize();
+                    return j;
+                }
+                if (depth >= PowiainaNum.maxOps + 10) {
+                    return new PowiainaNum({
+                        small: false,
+                        sign: 1,
+                        layer: 0,
+                        array: [newOperator(10, 0), newOperator(1, arrowsNum)],
+                    });
+                }
+                const y = other.toNumber();
+                let f = Math.floor(y);
+                const arrows_m1 = arrows.sub(PowiainaNum.ONE);
+                //一般情况计算10{x}y, y-f是0. 因此calcBase会是1.
+                calcBase = t.arrow(arrows_m1)(y - f, payload, depth + 1);
+                let i = 0;
+                for (let m = PowiainaNum.arrowMSI(arrowsNum - 1); f !== 0 && calcBase.lt(m) && i < 100; i++) {
+                    if (f > 0) {
+                        calcBase = t.arrow(arrows_m1)(calcBase, payload, depth + 1);
+                        --f;
+                    }
+                }
+                if (i == 100)
+                    f = 0;
+                calcBase.setOperator(calcBase.getOperator(arrowsNum - 1) + f, arrowsNum - 1);
+                calcBase.normalize();
+                return calcBase;
+            })();
+            if (depth < PowiainaNum.maxOps + 10) {
+                PowiainaNum.arrowFuncMap.set(`${t.toString()} ${arrows.toString()} ${other.toString()} ${depth}`, res.clone());
+            }
+            return res;
+        };
+    }
+    static arrow(x, z, y) {
+        return new PowiainaNum(x).arrow(z)(y);
+    }
+    /**
+     * return `base`{`arrow2`}`x` = `this` which `x` is.
+     *
+     * @param arrow2
+     * @returns
+     */
+    anyarrow_log(arrow2) {
+        let x = this.clone();
+        const arrow = new PowiainaNum(arrow2);
+        const arrowsNum = arrow.toNumber();
+        if (arrow.gt(MSI)) {
+            throw new Error(powiainaNumError + "Not implemented");
+        }
+        if (!arrow.isInt() || arrow.lt(0))
+            return () => {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            };
+        if (arrow.eq(0))
+            return (base) => x.div(base);
+        if (arrow.eq(1))
+            return (base) => x.log(base);
+        if (arrow.eq(2))
+            return (base) => x.slog(base);
+        if (x.isInfiNaN())
+            return () => x;
+        return function (base, depth = 0) {
+            const b = new PowiainaNum(base);
+            if (b.isNaN())
+                return b;
+            if (b.isInfi())
+                return PowiainaNum.ZERO.clone();
+            if (x.isZero())
+                return PowiainaNum.ONE.clone();
+            if (x.eq(PowiainaNum.ONE))
+                return PowiainaNum.ZERO.clone();
+            if (x.eq(b))
+                return PowiainaNum.ONE.clone();
+            if (x.max(b).gt(PowiainaNum.arrowMSI(arrowsNum + 1))) {
+                if (x.gt(b))
+                    return x;
+                return PowiainaNum.ZERO.clone();
+            }
+            if (x.max(b).gt(PowiainaNum.arrowMSI(arrowsNum))) {
+                if (x.gt(b)) {
+                    x.setOperator(x.getOperator(arrowsNum) - 1, arrowsNum);
+                    x.normalize();
+                    return x.sub(x.getOperator(arrowsNum - 1));
+                }
+            }
+            if (x.lt(PowiainaNum.ZERO.clone())) {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+            // base^base^... = x? (? bases)
+            let r = 0;
+            // 计算x与base的差距
+            const distanceLayerOf = x.getOperator(arrowsNum) - b.getOperator(arrowsNum);
+            if (distanceLayerOf > 3) {
+                const l = distanceLayerOf - 3;
+                r += l;
+                x.setOperator(x.getOperator(arrowsNum) - l, arrowsNum);
+            }
+            // 假设b=3， x=1e19
+            for (let i = 0; i < 100; ++i) {
+                if (x.lt(PowiainaNum.ZERO)) {
+                    x = x.arrow(arrowsNum - 1)(base);
+                    --r;
+                }
+                else if (x.lte(1)) {
+                    return new PowiainaNum(r + x.toNumber() - 1);
+                }
+                else {
+                    // 第1-4次迭代，进入此处
+                    ++r;
+                    x = x.anyarrow_log(arrowsNum - 1)(base, depth + 1);
+                }
+            }
+            if (x.gt(10))
+                return new PowiainaNum(r);
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        };
+    }
+    /**
+     * base{height}base
+     */
+    static arrFrac(base, height) {
+        if (new PowiainaNum(height).lt(2))
+            return PowiainaNum.pentate(base, height);
+        const b = new PowiainaNum(base).clone();
+        const h = new PowiainaNum(height).clone();
+        return new PowiainaNum(b).arrow(h.floor().add(1))(b.div(2).pow(h.sub(h.floor())).mul(2));
+    }
+    /**
+     * Arrow height inverse (ExpantaNum.js), an alias of `anyarrow_log`
+     * @param arrows
+     * @returns
+     */
+    arrow_height_inverse(arrows) {
+        return this.anyarrow_log(arrows);
+    }
+    static arrowMSI(arrowsNum) {
+        return new PowiainaNum(`10{${arrowsNum}}${MSI}`);
+    }
+    chain(other, arrows) {
+        return this.arrow(arrows)(other);
+    }
+    static hyper(arr) {
+        const z = new PowiainaNum(arr);
+        if (z.eq(0))
+            return (x, y) => {
+                return new PowiainaNum(y).eq(0)
+                    ? new PowiainaNum(x)
+                    : new PowiainaNum(x).add(1);
+            };
+        if (z.eq(1))
+            return PowiainaNum.add;
+        else if (z.eq(2))
+            return PowiainaNum.mul;
+        else if (z.eq(3))
+            return PowiainaNum.pow;
+        else {
+            return (x, y) => {
+                return new PowiainaNum(x).arrow(z.sub(2))(y);
+            };
+        }
+    }
+    pentate(other, payload) {
+        return this.arrow(3)(other, payload);
+    }
+    hexate(other, payload) {
+        return this.arrow(4)(other, payload);
+    }
+    pent(other, payload) {
+        return this.arrow(3)(other, payload);
+    }
+    penta_log(base = 10) {
+        return this.anyarrow_log(3)(base);
+    }
+    static pentate(x, other, payload) {
+        return new PowiainaNum(x).arrow(3)(other, payload);
+    }
+    static hexate(x, other, payload) {
+        return new PowiainaNum(x).arrow(4)(other, payload);
+    }
+    static pent(x, other, payload) {
+        return new PowiainaNum(x).arrow(3)(other, payload);
+    }
+    static penta_log(x, base = 10) {
+        return new PowiainaNum(x).anyarrow_log(3)(base);
+    }
+    /**
+     * Expansion, which is `this`{{1}}`other2`.
+     *
+     * Expansion refers to the binary function a{{1}}b = a{a{...a{b}a...}a}a where there are b a's from the center out. It is {a,b,1,2} in BEAF and a{X+1}b in X-Sequence Hyper-Exponential Notation. The notation a{c}b means {a,b,c}, which is a "c + 2"-ated to b, using the bracket operator.
+     *
+     * @url https://googology.fandom.com/wiki/Expansion
+     */
+    expansion(other2) {
+        const other = new PowiainaNum(other2);
+        const t = this.clone();
+        if (other.lt(PowiainaNum.ZERO) || !other.isInt())
+            return PowiainaNum.NaN.clone();
+        if (other.eq(PowiainaNum.ONE))
+            return this.clone();
+        if (this.eq(PowiainaNum.ONE))
+            return PowiainaNum.ONE.clone();
+        if (!this.isInt()) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        if (this.eq(2))
+            return new PowiainaNum(4);
+        if (other.eq(0))
+            return PowiainaNum.ONE.clone();
+        let r;
+        // I don't know is this added partrs work correctly...
+        if (t.gt(`10{1,2}${MSI}`) || other.gt(MSI)) {
+            if (t.gt(`10{1,2}${MSI}`)) {
+                r = t.clone();
+                r.setOperator(r.getOperator(1, 2) - 1, 1, 2);
+                r.normalize();
+            }
+            else if (t.gt(`10{${MSI}}10`)) {
+                r = new PowiainaNum(t.getOperator(Infinity));
+            }
+            else {
+                r = PowiainaNum.ZERO;
+            }
+            const j = r.add(other);
+            j.setOperator(j.getOperator(1, 2) + 1, 1, 2);
+            j.normalize();
+            return j;
+        }
+        let f = other.toNumber() - 1;
+        r = t.clone();
+        let i;
+        for (i = 0; f !== 0 && r.lt(MSI) && i < 100; ++i) {
+            if (f > 0) {
+                r = t.arrow(r)(t);
+                --f;
+            }
+        }
+        if (i == 100)
+            f = 0;
+        r.setOperator(r.getOperator(Infinity) + f, Infinity);
+        r.normalize();
+        return r;
+    }
+    expansionArrow(arrow2) {
+        const arrow = new PowiainaNum(arrow2);
+        const t = this.clone();
+        if (arrow.lt(0) || !arrow.isInt() || arrow.isNaN() || this.isNaN())
+            return function () {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            };
+        if (arrow.eq(0))
+            return function (other) {
+                return t.arrow(other)(t);
+            };
+        if (arrow.eq(1))
+            return function (other) {
+                return t.expansion(other);
+            };
+        const arrows = arrow;
+        return function (other2, depth = 0) {
+            const other = new PowiainaNum(other2);
+            let r;
+            if (t.isNaN() || other.isNaN())
+                return PowiainaNum.NaN.clone();
+            if (other.lt(PowiainaNum.ZERO)) {
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+            if (t.eq(PowiainaNum.ZERO)) {
+                if (other.eq(PowiainaNum.ONE))
+                    return PowiainaNum.ZERO.clone();
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+            if (t.eq(PowiainaNum.ONE))
+                return PowiainaNum.ONE.clone();
+            if (other.eq(PowiainaNum.ZERO))
+                return PowiainaNum.ONE.clone();
+            if (other.eq(PowiainaNum.ONE))
+                return t.clone();
+            // arrow > 9e15, that using 10{x,2}, x=arrow;
+            if (arrows.gt(PowiainaNum.MSI)) {
+                r = arrows.clone();
+                r.setOperator(r.getOperator(Infinity, 2) + 1, Infinity, 2);
+                return r;
+            }
+            const arrowsNum = arrows.toNumber();
+            // arrow < 9e15
+            // 10{x}2 = 10{x-1}10
+            if (other.eq(2))
+                return t.expansionArrow(arrowsNum - 1)(t, depth + 1);
+            if (t.max(other).gt(`10{${arrowsNum + 1},2}${MSI}`))
+                return t.max(other);
+            if (t.gt(`10{${arrowsNum},2}${MSI}`) || other.gt(MSI)) {
+                if (t.gt(`10{${arrowsNum},2}${MSI}`)) {
+                    r = t.clone();
+                    r.setOperator(r.getOperator(arrowsNum, 2) - 1, arrowsNum, 2);
+                    r.normalize();
+                }
+                else if (t.gt(`10{${arrowsNum - 1},2}${MSI}`)) {
+                    r = new PowiainaNum(t.getOperator(arrowsNum - 1, 2));
+                }
+                else {
+                    r = PowiainaNum.ZERO;
+                }
+                const j = r.add(other);
+                j.setOperator(j.getOperator(arrowsNum, 2) + 1, arrowsNum, 2);
+                j.normalize();
+                return j;
+            }
+            if (depth >= PowiainaNum.maxOps + 10) {
+                return new PowiainaNum({
+                    small: false,
+                    sign: 1,
+                    layer: 0,
+                    array: [newOperator(10, 0), newOperator(1, arrowsNum, 2)],
+                });
+            }
+            const y = other.toNumber();
+            let f = Math.floor(y);
+            const arrows_m1 = arrows.sub(PowiainaNum.ONE);
+            r = t.expansionArrow(arrows_m1)(y - f, depth + 1);
+            let i = 0;
+            for (const m = new PowiainaNum(`10{${arrowsNum - 1},2}${MSI}`); f !== 0 && r.lt(m) && i < 100; i++) {
+                if (f > 0) {
+                    r = t.expansionArrow(arrows_m1)(r, depth + 1);
+                    --f;
+                }
+            }
+            if (i == 100)
+                f = 0;
+            r.setOperator(r.getOperator(arrowsNum - 1, 2) + f, arrowsNum - 1, 2);
+            r.normalize();
+            return r;
+        };
+    }
+    static expansion(t, other) {
+        return new PowiainaNum(t).expansion(other);
+    }
+    multiExpansion(other) {
+        return this.expansionArrow(2)(other);
+    }
+    static multiExpansion(t, other) {
+        return new PowiainaNum(t).multiExpansion(other);
+    }
+    powerExpansion(other) {
+        return this.expansionArrow(3)(other);
+    }
+    static powerExpansion(t, other) {
+        return new PowiainaNum(t).powerExpansion(other);
+    }
+    explosion(other) {
+        return PowiainaNum.BEAF(this, other, 1, 3);
+    }
+    megotion(other) {
+        return PowiainaNum.BEAF(this, other, 1, 1, 2);
+    }
+    powiaination(other) {
+        return PowiainaNum.BEAF(this, other, 1, 1, 1, 2);
+    }
+    static BEAF(...args) {
+        function getArgs(x) {
+            if (args[x] !== undefined && args[x] !== null)
+                return new PowiainaNum(args[x]);
+            return new PowiainaNum(1);
+        }
+        if (getArgs(0).eq(1))
+            return new PowiainaNum(1);
+        if (getArgs(1).eq(1))
+            return new PowiainaNum(getArgs(0));
+        if (getArgs(5).eq(2) &&
+            (getArgs(4).gte(2) || getArgs(3).gte(2) || getArgs(2).gte(2)))
+            return PowiainaNum.POSITIVE_INFINITY.clone();
+        if (args
+            .slice(6)
+            .map((x) => new PowiainaNum(x))
+            .filter((x) => x.gt(1)).length !== 0)
+            return PowiainaNum.POSITIVE_INFINITY.clone();
+        return PowiainaNum.BEAF_core(getArgs(0), getArgs(1), getArgs(2), getArgs(3), getArgs(4), getArgs(5));
+    }
+    static BEAF_core(base2, power2, arrow2 = 1, expans2 = 1, megota2 = 1, powiaina2 = 1, depth = 0) {
+        // console.warn(
+        //   "This function is unstable when calculating numbers greater than *megotion*",
+        // );
+        const base = new PowiainaNum(base2);
+        const power = new PowiainaNum(power2);
+        function readArg(a) {
+            return new PowiainaNum([arrow2, expans2, megota2, powiaina2][a] ?? 1);
+        }
+        if (base.eq(1))
+            return new PowiainaNum(1);
+        if (power.eq(1))
+            return new PowiainaNum(base);
+        if (power.isZero())
+            return new PowiainaNum(1);
+        if (base.lt(0)) {
+            if (PowiainaNum.throwErrorOnResultNaN)
+                throw new Error("NaN");
+            return PowiainaNum.NaN.clone();
+        }
+        // // check infinite
+        // let sufpowiaina = args.slice(4);
+        // if (sufpowiaina.filter((f) => new PowiainaNum(f).gte(2)).length > 0) {
+        //   return PowiainaNum.POSITIVE_INFINITY;
+        // }
+        if (new PowiainaNum(powiaina2).gte(3))
+            return PowiainaNum.POSITIVE_INFINITY.clone();
+        if (readArg(0).eq(0) && readArg(1).eq(1) && readArg(2).eq(1)) {
+            return base.mul(power);
+        }
+        if (readArg(0).eq(1) && readArg(1).eq(1) && readArg(2).eq(1)) {
+            return base.pow(power);
+        }
+        if (readArg(0).eq(2) &&
+            readArg(1).eq(1) &&
+            readArg(2).eq(1) &&
+            readArg(3).eq(1)) {
+            return base.tetrate(power);
+        }
+        if (readArg(1).eq(1) && readArg(2).eq(1) && readArg(3).eq(1)) {
+            return base.arrow(readArg(0))(power);
+        }
+        if (readArg(1).eq(2) && readArg(2).eq(1) && readArg(3).eq(1)) {
+            return base.expansionArrow(readArg(0))(power);
+        }
+        const arrow = readArg(0).toNumber();
+        const expans = readArg(1);
+        const megota = readArg(2);
+        const powiaina = readArg(3);
+        if (powiaina.eq(2)) {
+            if (arrow != 1)
+                return PowiainaNum.POSITIVE_INFINITY.clone();
+            if (expans.neq(1))
+                return PowiainaNum.POSITIVE_INFINITY.clone();
+            if (megota.neq(1))
+                return PowiainaNum.POSITIVE_INFINITY.clone();
+            if (power.gte(MSI))
+                return PowiainaNum.POSITIVE_INFINITY.clone();
+            const r = new PowiainaNum(10);
+            r.layer = power.toNumber();
+            r.normalize();
+            return r;
+        }
+        function convertOperator(arrows, expans, megota) {
+            const a = arrows;
+            const e = expans;
+            const m = megota;
+            if (a == 0 && e > 1) {
+                return [1 / 0, e - 1, m];
+            }
+            if (a == 0 && e == 1 && m > 1) {
+                return [1, 1 / 0, m - 1];
+            }
+            return [a, e, m];
+        }
+        if (megota.gt(MSI)) {
+            const temp = new PowiainaNum(megota);
+            temp.layer++;
+            temp.normalize();
+            return temp;
+        }
+        function infToBang(x) {
+            if (!isFinite(x))
+                return "!";
+            return x.toString();
+        }
+        function getMSIForm(arrow, expans, megota) {
+            let [a, e, m] = convertOperator(arrow, expans, megota);
+            return `10{${infToBang(a)},${infToBang(e)},${m}}${MSI}`;
+        }
+        const t = base.clone();
+        const arrows = new PowiainaNum(readArg(0));
+        const result = (function (other2, depth = 0) {
+            let ctt = PowiainaNum.beafFuncMap.get(`${t.toString()} ${arrow.toString()} ${expans.toString()} ${megota.toString()} ${powiaina.toString()} ${other2.toString()} ${depth}`);
+            if (ctt)
+                return ctt.clone();
+            // console.log(
+            //   `${"-".repeat(depth)} {${base2},${power2},${arrow2},${expans2},${megota2}}`
+            // );
+            const other = new PowiainaNum(other2);
+            let r;
+            if (t.isNaN() || other.isNaN())
+                return PowiainaNum.NaN.clone();
+            if (other.lt(PowiainaNum.ZERO))
+                return PowiainaNum.NaN.clone();
+            if (t.eq(PowiainaNum.ZERO)) {
+                if (other.eq(PowiainaNum.ONE))
+                    return PowiainaNum.ZERO.clone();
+                if (PowiainaNum.throwErrorOnResultNaN)
+                    throw new Error("NaN");
+                return PowiainaNum.NaN.clone();
+            }
+            if (t.eq(PowiainaNum.ONE))
+                return PowiainaNum.ONE.clone();
+            if (other.eq(PowiainaNum.ZERO))
+                return PowiainaNum.ONE.clone();
+            if (other.eq(PowiainaNum.ONE))
+                return t.clone();
+            if (arrows.eq(0)) {
+                return PowiainaNum.BEAF_core(t, t, power, expans.sub(1), megota, powiaina2, depth + 1);
+                // {this, this, power, expans-1, megota}
+            }
+            if (expans.eq(0)) {
+                return PowiainaNum.BEAF_core(t, t, t, power, megota.sub(1), powiaina2, depth + 1);
+                // {this, this, this, power, megota-1}
+            }
+            if (megota.eq(0)) {
+                return PowiainaNum.BEAF_core(t, t, t, t, expans, new PowiainaNum(powiaina2).sub(1), depth + 1);
+            }
+            // megota < 9e15, not implemented
+            if (megota.gt(MSI)) {
+                throw new Error("Not implemeneted");
+            }
+            // expans > 9e15, that using 10{?, x}, x=expans;
+            if (expans.gt(MSI)) {
+                r = new PowiainaNum(expans);
+                r.setOperator(r.getOperator(1, Infinity, megota.toNumber()) + 1, 1, Infinity, megota.toNumber());
+                return r;
+            }
+            // arrow > 9e15, that using 10{x,2}, x=arrow;
+            if (arrows.gt(PowiainaNum.MSI)) {
+                r = arrows.clone();
+                r.setOperator(r.getOperator(Infinity, expans.toNumber(), megota.toNumber()) + 1, Infinity, expans.toNumber(), megota.toNumber());
+                return r;
+            }
+            const arrowsNum = arrows.toNumber();
+            // arrow < 9e15
+            // 10{x}2 = 10{x-1}10
+            if (other.eq(2))
+                return PowiainaNum.BEAF_core(t, t, arrowsNum - 1, expans, megota, powiaina2, depth + 1);
+            if (t
+                .max(other)
+                .gt(getMSIForm(arrowsNum + 1, expans.toNumber(), megota.toNumber())))
+                return t.max(other);
+            // arrow < 9e15
+            // 10{x}2 = 10{x-1}10
+            if (t.gt(getMSIForm(arrowsNum + 1, expans.toNumber(), megota.toNumber())) ||
+                other.gt(MSI)) {
+                if (t.gt(getMSIForm(arrowsNum, expans.toNumber(), megota.toNumber()))) {
+                    r = t.clone();
+                    r.setOperator(r.getOperator(arrowsNum, expans.toNumber(), megota.toNumber()) - 1, arrowsNum, expans.toNumber(), megota.toNumber());
+                    r.normalize();
+                }
+                else if (t.gt(getMSIForm(arrowsNum - 1, expans.toNumber(), megota.toNumber()))) {
+                    r = new PowiainaNum(t.getOperator(arrowsNum - 1, expans.toNumber(), megota.toNumber()));
+                }
+                else {
+                    r = PowiainaNum.ZERO;
+                }
+                let j = r.add(other);
+                j.setOperator(j.getOperator(arrowsNum, expans.toNumber(), megota.toNumber()) + 1, arrowsNum, expans.toNumber(), megota.toNumber());
+                j.normalize();
+                return j;
+            }
+            if (depth >= PowiainaNum.maxOps + 10) {
+                return new PowiainaNum({
+                    small: false,
+                    sign: 1,
+                    layer: 0,
+                    array: [
+                        newOperator(10, 0),
+                        newOperator(1, arrowsNum, expans.toNumber(), megota.toNumber()),
+                    ],
+                });
+            }
+            const y = other.toNumber();
+            let f = Math.floor(y);
+            const arrows_m1 = arrows.sub(PowiainaNum.ONE);
+            r = PowiainaNum.BEAF_core(t, y - f, arrows_m1, expans, megota, powiaina, depth + 1);
+            // r = t.arrow(arrows_m1)(y - f, payload, depth + 1);
+            let i = 0;
+            for (let m = getMSIForm(arrowsNum - 1, expans.toNumber(), megota.toNumber()); f !== 0 && r.lt(m) && i < 100; i++) {
+                if (f > 0) {
+                    r = PowiainaNum.BEAF_core(t, r, arrows_m1, expans, megota, powiaina, depth + 1);
+                    --f;
+                }
+            }
+            if (i == 100)
+                f = 0;
+            r.setOperator(r.getOperator(arrowsNum - 1, expans.toNumber(), megota.toNumber()) + f, arrowsNum - 1, expans.toNumber(), megota.toNumber());
+            r.normalize();
+            return r;
+        })(power, depth);
+        if (depth < PowiainaNum.maxOps + 10) {
+            PowiainaNum.beafFuncMap.set(`${t.toString()} ${arrow.toString()} ${expans.toString()} ${megota.toString()} ${powiaina.toString()} ${power.toString()} ${depth}`, result.clone());
+        }
+        return result;
+    }
+    //#endregion
+    //#region comparsion
+    abs() {
+        const obj = this.clone();
+        if (obj.sign < 0)
+            obj.sign *= -1;
+        return obj;
+    }
+    static abs(x) {
+        return new PowiainaNum(x).abs();
+    }
+    /**
+     * Select the largest number of arguments.
+     */
+    static max(...args) {
+        let max = PowiainaNum.NEGATIVE_INFINITY;
+        for (let i = 0; i < args.length; i++) {
+            if (max.lt(args[i])) {
+                max = new PowiainaNum(args[i]).clone();
+            }
+        }
+        return max;
+    }
+    /**
+     * Select the smallest number of arguments.
+     */
+    static min(...args) {
+        let max = PowiainaNum.POSITIVE_INFINITY;
+        for (let i = 0; i < args.length; i++) {
+            if (max.gt(args[i])) {
+                max = new PowiainaNum(args[i]).clone();
+            }
+        }
+        return max;
+    }
+    /**
+     * Restrict a number be not lower than a number
+     *
+     * It's also an alias of `PowiainaNum.max`.
+     * @returns restricted number
+     */
+    static clampMin(...args) {
+        return PowiainaNum.max(...args);
+    }
+    /**
+     * Restrict a number be not lower than a number
+     *
+     * It's also an alias of `PowiainaNum.max`.
+     * @returns restricted number
+     */
+    clampMin(...args) {
+        return PowiainaNum.max(this, ...args);
+    }
+    /**
+     * Restrict a number be not higher than a number
+     *
+     * It's also an alias of `PowiainaNum.min`.
+     * @returns restricted number
+     */
+    static clampMax(...args) {
+        return PowiainaNum.min(...args);
+    }
+    /**
+     * Restrict a number be not higher than a number
+     *
+     * It's also an alias of `PowiainaNum.min`.
+     * @returns restricted number
+     */
+    clampMax(...args) {
+        return PowiainaNum.min(this, ...args);
+    }
+    /**
+     * A combination of minimum and maximum: the value returned by clamp is normally 'this', but it won't go below 'min' and it won't go above 'max'.
+     * Therefore, if 'this' < 'min', then 'min' is returned, and if 'this' > 'max', then 'max' is returned.
+     */
+    clamp(min, max) {
+        return this.max(min).min(max);
+    }
+    max(...args) {
+        return PowiainaNum.max(this, ...args);
+    }
+    min(...args) {
+        return PowiainaNum.min(this, ...args);
+    }
+    /**
+     * Compare what PowiainaNum's absolute value is max
+     * @param args
+     * @returns absolute value max number's absolute value
+     */
+    maxabs(...args) {
+        const other = args.map((x) => new PowiainaNum(x).abs());
+        return PowiainaNum.max(this.abs(), ...other);
+    }
+    minabs(...args) {
+        const other = args.map((x) => new PowiainaNum(x).abs());
+        return PowiainaNum.min(this.abs(), ...other);
+    }
+    cmpabs(x) {
+        const other = new PowiainaNum(x).abs();
+        return this.abs().cmp(other);
+    }
+    /**
+     * -1: `this` is smaller
+     * 0: equals
+     * 1: `x` is smaller
+     * 2: NaN
+     */
+    compare(x) {
+        const other = new PowiainaNum(x);
+        if (this.isNaN() || other.isNaN())
+            return 2;
+        if (this.sign < other.sign)
+            return -1;
+        if (this.sign > other.sign)
+            return 1;
+        const t = this;
+        //this.sign = other.sign
+        const allneg = this.sign == -1 && other.sign == -1;
+        if (this.small && !other.small)
+            return (-1 * (allneg ? -1 : 1));
+        if (other.small && !this.small)
+            return (1 * (allneg ? -1 : 1));
+        let resultreverse = 1;
+        if (this.small && other.small)
+            resultreverse *= -1;
+        if (allneg)
+            resultreverse *= -1;
+        let result = 0;
+        for (let i = 0; this.array.length - 1 - i >= 0 && other.array.length - 1 - i >= 0; i++) {
+            const op1 = this.array[this.array.length - 1 - i];
+            const op2 = other.array[other.array.length - 1 - i];
+            if (op1.repeat === Infinity && op2.repeat === Infinity) {
+                if (t.small === other.small)
+                    return 0;
+                return other.small ? 1 : -1;
+            }
+            if (op1.repeat === Infinity) {
+                result = 1;
+                break;
+            }
+            if (op2.repeat === Infinity) {
+                result = -1;
+                break;
+            }
+            const cmp = compareTuples([op1.megota, op1.expans, op1.arrow, op1.repeat], [op2.megota, op2.expans, op2.arrow, op2.repeat]);
+            if (cmp == 1) {
+                result = 1;
+                break;
+            }
+            else if (cmp == -1) {
+                result = -1;
+                break;
+            }
+        }
+        return (result * resultreverse + 1 - 1);
+    }
+    cmp(other) {
+        return this.compare(other);
+    }
+    eq(other) {
+        return this.cmp(other) === 0;
+    }
+    neq(other) {
+        return this.cmp(other) !== 0;
+    }
+    lt(other) {
+        return this.cmp(other) === -1;
+    }
+    lte(other) {
+        return this.cmp(other) <= 0;
+    }
+    gt(other) {
+        return this.cmp(other) == 1;
+    }
+    gte(other) {
+        const t = this.cmp(other);
+        return t == 0 || t == 1;
+    }
+    equals(other) {
+        return this.eq(other);
+    }
+    notEquals(other) {
+        return this.neq(other);
+    }
+    static eq(a, o) {
+        return new PowiainaNum(a).eq(o);
+    }
+    static equals(a, o) {
+        return new PowiainaNum(a).eq(o);
+    }
+    static neq(a, o) {
+        return new PowiainaNum(a).neq(o);
+    }
+    static notEquals(a, o) {
+        return new PowiainaNum(a).notEquals(o);
+    }
+    static lt(a, o) {
+        return new PowiainaNum(a).lt(o);
+    }
+    static gt(a, o) {
+        return new PowiainaNum(a).gt(o);
+    }
+    static lte(a, o) {
+        return new PowiainaNum(a).lte(o);
+    }
+    static gte(a, o) {
+        return new PowiainaNum(a).gte(o);
+    }
+    eq_tolerance(value, tolerance = 1e-7) {
+        const dec = new PowiainaNum(value);
+        return this.sub(dec).lte(this.max(dec).mul(tolerance));
+    }
+    //#endregion
+    //#region geometry
+    /**this function is indistinguishable above 4503599627370496*/
+    sin() {
+        const x = this.clone();
+        if (x.isneg()) {
+            return x.neg().sin().neg();
+        }
+        const y = x.mod(7074237752028440);
+        return PowiainaNum.fromNumber(Math.sin(y.toNumber()));
+    }
+    cos() {
+        return this.sub(Math.PI / 2).sin();
+    }
+    tan() {
+        return this.sin().div(this.cos());
+    }
+    cot() {
+        return this.cos().div(this.sin());
+    }
+    sec() {
+        return this.cos().rec();
+    }
+    csc() {
+        return this.sin().rec();
+    }
+    //#endregion
+    //#region neg, rec, floor, ceil, round, trunc, sign
+    neg() {
+        const a = this.clone();
+        a.sign *= -1;
+        a.normalize();
+        return a;
+    }
+    rec() {
+        const a = this.clone();
+        a.small = !a.small;
+        return a;
+    }
+    static rec(t) {
+        return new PowiainaNum(t).rec();
+    }
+    recip() {
+        return this.rec();
+    }
+    static recip(t) {
+        return new PowiainaNum(t).rec();
+    }
+    reciprocate() {
+        return this.rec();
+    }
+    static reciprocate(t) {
+        return new PowiainaNum(t).rec();
+    }
+    floor() {
+        if (this.isInt())
+            return this.clone();
+        if (this.small) {
+            if (this.sign == 1)
+                return PowiainaNum.ZERO.clone();
+            else
+                return PowiainaNum.ONE.neg().clone();
+        }
+        const r = this.abs();
+        r.array[0].repeat = Math[this.sign == 1 ? "floor" : "ceil"](r.getOperator(0));
+        r.sign = this.sign;
+        return r;
+    }
+    static floor(x) {
+        return new PowiainaNum(x).floor();
+    }
+    ceil() {
+        if (this.isInt())
+            return this.clone();
+        if (this.small) {
+            if (this.sign == 1)
+                return PowiainaNum.ONE.clone();
+            else
+                return PowiainaNum.ZERO.clone();
+        }
+        const r = this.abs();
+        r.array[0].repeat = Math[this.sign == 1 ? "ceil" : "floor"](r.getOperator(0));
+        r.sign = this.sign;
+        return r;
+    }
+    static ceil(x) {
+        return new PowiainaNum(x).ceil();
+    }
+    round() {
+        if (this.isInt())
+            return this.clone();
+        if (this.small) {
+            if (this.sign == 1) {
+                if (this.rec().lte(2))
+                    return PowiainaNum.ONE.clone();
+                else
+                    return PowiainaNum.ZERO.clone();
+            }
+            else {
+                if (this.abs().rec().lte(2))
+                    return PowiainaNum.ZERO.clone();
+                else
+                    return PowiainaNum.ONE.neg().clone();
+            }
+        }
+        const r = this.abs();
+        r.array[0].repeat = Math.round(r.array[0].repeat);
+        r.sign = this.sign;
+        return r;
+    }
+    static round(x) {
+        return new PowiainaNum(x).round();
+    }
+    /**
+     * Work like `Math.trunc`,
+     *
+     * if `this > 0`, return `floor(this)`
+     *
+     * if `this < 0`, return `ceil(this)`
+     *
+     * @example
+     * new PowiainaNum(3.3).trunc() == new PowiainaNum(3)
+     * new PowiainaNum(-1.114514).trunc() == new PowiainaNum(-1)
+     * @returns
+     */
+    trunc() {
+        const y = this.clone();
+        return y.gte(0) ? y.floor() : y.ceil();
+    }
+    static trunc(x) {
+        return new PowiainaNum(x).trunc();
+    }
+    /**
+     * @returns if this<other, return -1, if this=other, return 0, if this>other, return 1, if this!<=>, return 2
+     */
+    static sign(a) {
+        return new PowiainaNum(a).sign;
+    }
+    //#endregion
+    //#region judge-numbers
+    isNaN() {
+        return isNaN(this.getOperator(0));
+    }
+    isZero() {
+        return Boolean(this.small && !isFinite(this.getOperator(0)));
+    }
+    isFinite() {
+        return (Boolean(this.small || isFinite(this.getOperator(0))) && !this.isNaN());
+    }
+    isInfi() {
+        return this.rec().isZero();
+    }
+    isInfiNaN() {
+        return this.isInfi() || this.isNaN();
+    }
+    isInt() {
+        if (this.isZero())
+            return true;
+        if (!this.small && Number.isInteger(this.getOperator(0)))
+            return true;
+        if (this.abs().gte(MSI / 2))
+            return true;
+        return false;
+    }
+    ispos() {
+        return this.sign > 0;
+    }
+    isneg() {
+        return this.sign < 0;
+    }
+    static isNaN(x) {
+        return new PowiainaNum(x).isNaN();
+    }
+    //#endregion
+    //#region operators
+    /**
+     * @returns number will return the index of the operator. return as x.5 if it's between the xth and x+1th operators.
+     */
+    static opGetOperatorIndex(operators, arrow, expans = 1, megota = 1) {
+        for (let i = 0; i < operators.length; i++) {
+            const cmp = compareTuples([operators[i].megota, operators[i].expans, operators[i].arrow], [megota, expans, arrow]);
+            if (cmp == 0)
+                return i; // I find it was [xx,xxx,*xxx*,xxx]!
+            if (cmp == 1)
+                return i - 0.5; // It's between [xx, xx,xx*,?,*xx]!
+        }
+        return operators.length - 0.5;
+    }
+    /**
+     * @returns number will return the index of the operator in array. return as x.5 if it's between the xth and x+1th operators.
+     */
+    getOperatorIndex(arrow, expans = 1, megota = 1) {
+        return PowiainaNum.opGetOperatorIndex(this.array, arrow, expans, megota);
+    }
+    /**
+     * @returns number repeats of operators with given arguments.
+     */
+    static opGetOperator(operators, arrow, expans = 1, megota = 1) {
+        const index = PowiainaNum.opGetOperatorIndex(operators, arrow, expans, megota);
+        if (!operators[index])
+            return 0;
+        return operators[index].repeat;
+    }
+    /**
+     * @returns number repeats of operators with given arguments.
+     */
+    getOperator(arrow, expans = 1, megota = 1) {
+        return PowiainaNum.opGetOperator(this.array, arrow, expans, megota);
+    }
+    /**
+     * Modify the repeat of operator(argument will modified)
+     * @param number val the repeat of operator will modify to array.
+     * @returns bool Is the operators array changed?
+     */
+    static opSetOperator(operators, val, arrow, expans = 1, megota = 1) {
+        // if (arrow!=0&&val==0) return false;
+        const index = PowiainaNum.opGetOperatorIndex(operators, arrow, expans, megota);
+        if (!operators[index]) {
+            operators.splice(Math.ceil(index), 0, {
+                arrow,
+                expans,
+                megota,
+                valuereplaced: expans === Infinity ? 1 : arrow == Infinity ? 0 : -1,
+                repeat: val,
+            });
+            return true;
+        }
+        operators[index].repeat = val;
+        if (operators[index].repeat == 0) {
+            operators.splice(index, 1);
+            return true;
+        }
+        // this.normalize()
+        return false;
+    }
+    /**
+     * Modify the repeat of operator
+     * @param number val the repeat of operator will modify to array.
+     * @returns bool Is the operators array changed?
+     */
+    setOperator(val, arrow, expans = 1, megota = 1) {
+        return PowiainaNum.opSetOperator(this.array, val, arrow, expans, megota);
+    }
+    //#endregion
+    //#region converters
+    /**
+     * Convert `this` to Javascript `number`
+     *
+     * returns `Infinity` when the number is greater than `Number.MAX_VALUE`
+     */
+    toNumber() {
+        if (this.sign == -1)
+            return -this.neg().toNumber();
+        if (this.small)
+            return 1 / this.rec().toNumber();
+        if (this.gte("e308.25471555991675"))
+            return Infinity;
+        if (this.array.length == 1)
+            return this.array[0].repeat;
+        else if (this.array.length == 2 &&
+            this.array[1].arrow == 1 &&
+            this.array[1].expans == 1 &&
+            this.array[1].megota == 1 &&
+            this.array[1].repeat == 1)
+            return 10 ** this.getOperator(0);
+        return NaN;
+    }
+    /**
+     * Convert `this` to a string
+     */
+    toString_core() {
+        if (this.isNaN())
+            return `NaN`;
+        if (this.sign == -1)
+            return `-${this.neg().toString()}`;
+        if (this.small) {
+            if (this.isZero())
+                return `0`;
+            return `/${this.rec().toString()}`;
+        }
+        if (this.isInfi())
+            return `Infinity`;
+        // P^a (10{arrow,expans,megota})^repeation base
+        let res = ``;
+        if (!this.layer)
+            res += "";
+        else if (this.layer < 3)
+            res += "P".repeat(this.layer);
+        else
+            res += "P^" + this.layer + " ";
+        for (let i = this.array.length - 1; i >= 0; i--) {
+            const oper = this.array[i];
+            let calc = `10{${oper.arrow === Infinity ? "!" : oper.arrow}${oper.expans > 1 || oper.megota > 1
+                ? `,${oper.expans === Infinity ? "!" : oper.expans}`
+                : ""}${oper.megota > 1 ? `,${oper.megota}` : ""}}`;
+            if (oper.arrow == 1 &&
+                oper.expans == 1 &&
+                oper.megota == 1 &&
+                oper.repeat < 5) {
+                calc = `e`.repeat(oper.repeat);
+            }
+            else if (oper.arrow == 0 && oper.expans == 1 && oper.megota == 1) {
+                calc = oper.repeat.toString();
+            }
+            else if (oper.repeat > 1) {
+                calc = `(${calc})^${oper.repeat} `;
+            }
+            else {
+                calc = `${calc}`;
+            }
+            res += `${calc}`;
+        }
+        return res;
+    }
+    toString() {
+        try {
+            return this.toString_core();
+        }
+        catch {
+            console.error("Checked error when converting to string");
+            return "NaN";
+        }
+    }
+    static fromBigInt(input) {
+        var x = new PowiainaNum(0);
+        var abs = input < BigInt(0) ? -input : input;
+        x.sign = input < BigInt(0) ? -1 : 1;
+        if (abs <= MSI)
+            x.array = [newOperator(Number(abs))];
+        else
+            x.array = [newOperator(log10PosBigInt(abs)), newOperator(1, 1)];
+        x.normalize();
+        return x;
+    }
+    static fromNumber(x) {
+        const obj = new PowiainaNum();
+        obj.resetFromObject({
+            array: [
+                {
+                    arrow: 0,
+                    expans: 1,
+                    megota: 1,
+                    repeat: NaN,
+                },
+            ],
+            small: false,
+            layer: 0,
+            sign: 0,
+        });
+        if (Number.isNaN(x))
+            return obj;
+        if (x < 0)
+            obj.sign = -1; // negative
+        else if (x == 0) {
+            obj.sign = 0;
+            obj.small = true;
+            obj.array = [newOperator(Infinity, 0)];
+            return obj;
+        }
+        else if (x > 0)
+            obj.sign = 1;
+        const y = Math.abs(x);
+        if (y == Infinity) {
+            obj.array = [newOperator(Infinity, 0)];
+        }
+        else if (y >= MSI_REC && y < 1) {
+            obj.small = true;
+            obj.array = [newOperator(1 / y, 0)];
+        }
+        else if (y < MSI_REC) {
+            obj.small = true;
+            obj.array = [newOperator(-Math.log10(y), 0), newOperator(1, 1)];
+        }
+        else if (y <= MSI) {
+            obj.array = [newOperator(y, 0)];
+        }
+        else {
+            obj.setOperator(Math.log10(y), 0);
+            obj.array = [newOperator(Math.log10(y), 0), newOperator(1, 1)];
+        }
+        return obj;
+    }
+    /**
+     * Convert `this` to a JSON object
+     * @returns a JSON object
+     */
+    toJSON() {
+        return "PN" + this.toString();
+    }
+    static fromString(input) {
+        if (PowiainaNum.usingBreakEternityLikeFromString && BE_REGEX.test(input)) {
+            /*
+             * 0i00000000a7 says that eee-3000 will wrongly parse to 1. So i added this
+             */
+            const a = input.match(/(e+-)(\d+(.\d+)?)/);
+            if (a) {
+                const e_s = a[1].length;
+                input = "/" + "e".repeat(e_s - 1) + a[2];
+            }
+        }
+        return this.fromString_core(input);
+    }
+    static fromString_core(input) {
+        let x = new PowiainaNum(NaN);
+        // Judge the string was a number
+        if (input.startsWith("PN"))
+            input = input.substring(2);
+        if (input == "NaN")
+            return PowiainaNum.NaN.clone();
+        input = input.replace(/J\^(\d+)/g, "(10{!})^$1");
+        input = input.replace(/J/g, "10{!}");
+        input = input.replace(/K\^(\d+)/g, "(10{1,2})^$1");
+        input = input.replace(/K/g, "10{1,2}");
+        input = input.replace(/L\^(\d+)/g, "(10{2,2})^$1");
+        input = input.replace(/L/g, "10{2,2}");
+        input = input.replace(/M\^(\d+)/g, "(10{!,2})^$1");
+        input = input.replace(/M/g, "10{!,2}");
+        input = input.replace(/N\^(\d+)/g, "(10{1,!})^$1");
+        input = input.replace(/N/g, "10{1,!}");
+        if (/^.*e-.*(e|\^).*/.test(input)) {
+            input = "/10^" + input.substring(input.indexOf("e-"));
+        }
+        if (!isNaN(Number(input))) {
+            const res = Number(input);
+            let a = false;
+            if (res == 0) {
+                if (/^((0)|(0*\.0+e\d+)|(0*\.0*))$/.test(input)) {
+                    a = true;
+                }
+            }
+            else {
+                a = true;
+            }
+            if (!a) {
+                const m = input.search(/e/);
+                const exponent = input.substring((m == -1 ? input.length : m) + 1);
+                let mantissa = input.substring(0, m == -1 ? undefined : m);
+                const mantissaME = [0, 0];
+                // Handle mantissa to ME
+                mantissaME[1] = Number(exponent ? exponent : "0");
+                // Is regular number gte 1:
+                if (Number(mantissa) >= 1) {
+                    // check The mantissa is very long?
+                    const log10mant = mantissa.length >= LONG_STRING_MIN_LENGTH
+                        ? log10LongString(mantissa)
+                        : Math.log10(Number(mantissa)); // sample 10
+                    const log10int = Math.floor(log10mant); // sample 1
+                    const log10float = log10mant - log10int; // sample 0;
+                    mantissaME[0] = 10 ** log10float;
+                    mantissaME[1] += log10int;
+                }
+                else {
+                    // If not , count how many zeros until reached non-zero numbers
+                    let zeros = countLeadingZerosAfterDecimal(mantissa);
+                    mantissa = mantissa.substring(mantissa.search(/[1-9]/));
+                    mantissa = mantissa.charAt(0) + "." + mantissa.substring(1);
+                    zeros += 1;
+                    mantissaME[0] = Number(mantissa);
+                    mantissaME[1] += -zeros;
+                }
+                // We'll get [a, b] which respents a*10^b;
+                // actually b < 0; So we can ^-1
+                // /((a*10^b)^-1) = /(a^-1*10^-b) = /(a^-1 * 10 * 10^(-b-1))
+                return PowiainaNum.pow(10, -mantissaME[1] - 1)
+                    .mul(mantissaME[0] ** -1 * 10)
+                    .rec();
+            }
+            if (isFinite(res) && a) {
+                x = PowiainaNum.fromNumber(Number(input));
+                return x;
+            }
+        }
+        // Check legacy PowiainaNum 0.1.x number format
+        if (input.indexOf("l") !== -1 &&
+            input.indexOf("s") !== -1 &&
+            input.indexOf("a") !== -1) {
+            const obj = parseLegacyPowiainaNumString(input);
+            if (!obj || (obj.sValue !== 0 && obj.sValue !== 1 && obj.sValue !== -1))
+                throw powiainaNumError + "malformed input: " + input;
+            x = PowiainaNum.fromObject(obj.array);
+            x.layer = obj.lValue;
+            x.sign = obj.sValue;
+            x.small = false;
+            x.normalize();
+            return x;
+        }
+        input = replaceETo10(input);
+        input = removeCommasOutsideBraces(input);
+        if (!isPowiainaNum.test(input)) {
+            throw powiainaNumError + "malformed input: " + input;
+        }
+        let negateIt = false;
+        let recipIt = false;
+        if (input[0] == "-" || input[0] == "+") {
+            const numSigns = input.search(/[^-\+]/);
+            const signs = input.substring(0, numSigns);
+            negateIt = (signs.match(/-/g)?.length ?? 0) % 2 == 1;
+            input = input.substring(numSigns);
+        }
+        if (input[0] == "/") {
+            const numSigns = input.search(/[^\/]/);
+            const signs = input.substring(0, numSigns);
+            recipIt = (signs.match(/\//g)?.length ?? 0) % 2 == 1;
+            input = input.substring(numSigns);
+        }
+        if (input == "NaN")
+            x.array = [newOperator(NaN)];
+        else if (input == "Infinity")
+            x.array = [newOperator(Infinity)];
+        else {
+            x.sign = 1;
+            x.array = [newOperator(0)];
+            let a, b, c, d;
+            if (input[0] == "P") {
+                if (input[1] == "^") {
+                    a = input.substring(2).search(/[^0-9]/) + 2;
+                    x.layer = Number(input.substring(2, a));
+                    input = input.substring(a + 1);
+                }
+                else {
+                    a = input.search(/[^P]/);
+                    x.layer = a;
+                    input = input.substring(a);
+                }
+            }
+            while (input) {
+                if (/^(\(?10[\^\{])/.test(input)) {
+                    let arrows, expans, megota;
+                    /*
+                      10^ - 匹配
+                      10{ - 匹配
+                      (10^ - 匹配
+                      (10{ - 匹配
+                      10x - 不匹配（最后一个字符不是 ^ 或 {）
+                      110^ - 不匹配（不是以 10 开头）
+                    */
+                    if (input[0] == "(")
+                        input = input.substring(1);
+                    //cutted, 10^.... or 10{....
+                    if (input[2] == "^") {
+                        a = input.substring(2).search(/[^\^]/);
+                        //cut input to ^^...^^, and search how numbers
+                        arrows = a;
+                        // 10^^^
+                        b = a + 2; // b points to after ^'s.
+                    }
+                    else {
+                        // 10{...}
+                        a = input.indexOf("}");
+                        // select contents between {...}
+                        const tmp = input.substring(3, a).split(",");
+                        arrows = Number(tmp[0] == "!" ? Infinity : tmp[0]);
+                        expans = Number((tmp[1] == "!" ? Infinity : tmp[1]) ?? 1);
+                        megota = Number(tmp[2] ?? 1);
+                        b = a + 1;
+                        // b points to after }.
+                    }
+                    input = input.substring(b);
+                    if (input[0] == ")") {
+                        // )^....<Space>
+                        a = input.indexOf(" ");
+                        c = Number(input.substring(2, a)); // Select contents between )^....<Space>
+                        input = input.substring(a + 1); // c points to after <Space>
+                    }
+                    else {
+                        c = 1; // There is only spaces, count as <ONE>
+                    }
+                    if (arrows == 1 && expans == 1 && megota == 1) {
+                        if (x.array.length >= 2 && x.array[1].arrow == 1) {
+                            x.array[1].repeat += c;
+                        }
+                        else {
+                            x.array.splice(1, 0, newOperator(c, 1, expans, megota));
+                        }
+                    }
+                    else if (arrows == 2 && expans == 1 && megota == 1) {
+                        a =
+                            x.array.length >= 2 && x.array[1].arrow == 1
+                                ? x.array[1].repeat
+                                : 0;
+                        b = x.array[0].repeat;
+                        if (b >= 1e10)
+                            ++a;
+                        if (b >= 10)
+                            ++a;
+                        x.array[0].repeat = a;
+                        if (x.array.length >= 2 && x.array[1].arrow == 1)
+                            x.array.splice(1, 1);
+                        d = x.getOperatorIndex(2);
+                        if (Number.isInteger(d))
+                            x.array[d].repeat += c;
+                        else
+                            x.array.splice(Math.ceil(d), 0, newOperator(c, 2, expans, megota));
+                    }
+                    else if (isFinite(arrows)) {
+                        a = x.getOperator(arrows - 1);
+                        b = x.getOperator(arrows - 2);
+                        if (b >= 10)
+                            ++a;
+                        d = x.getOperatorIndex(arrows);
+                        x.array.splice(1, Math.ceil(d) - 1);
+                        x.array[0].repeat = a;
+                        if (Number.isInteger(d))
+                            x.array[1].repeat += c;
+                        else
+                            x.array.splice(1, 0, newOperator(c, arrows, expans, megota));
+                    }
+                    else {
+                        x.array.splice(1, 0, newOperator(c, arrows, expans, megota));
+                    }
+                }
+                else {
+                    break;
+                }
+            }
+            a = input.split(/[Ee]/);
+            b = [x.array[0].repeat, 0];
+            c = 1;
+            for (let i = a.length - 1; i >= 0; --i) {
+                //The things that are already there
+                if (b[0] < MSI_LOG10 && b[1] === 0) {
+                    b[0] = Math.pow(10, c * b[0]);
+                }
+                else if (c == -1) {
+                    if (b[1] === 0) {
+                        b[0] = Math.pow(10, c * b[0]);
+                    }
+                    else if (b[1] == 1 && b[0] <= Math.log10(Number.MAX_VALUE)) {
+                        b[0] = Math.pow(10, c * Math.pow(10, b[0]));
+                    }
+                    else {
+                        b[0] = 0;
+                    }
+                    b[1] = 0;
+                }
+                else {
+                    b[1]++;
+                }
+                //Multiplying coefficient
+                const decimalPointPos = a[i].indexOf(".");
+                const intPartLen = decimalPointPos == -1 ? a[i].length : decimalPointPos;
+                if (b[1] === 0) {
+                    if (intPartLen >= LONG_STRING_MIN_LENGTH)
+                        ((b[0] =
+                            Math.log10(b[0]) +
+                                log10LongString(a[i].substring(0, intPartLen))),
+                            (b[1] = 1));
+                    else if (a[i])
+                        b[0] *= Number(a[i]);
+                }
+                else {
+                    d =
+                        intPartLen >= LONG_STRING_MIN_LENGTH
+                            ? log10LongString(a[i].substring(0, intPartLen))
+                            : a[i]
+                                ? Math.log10(Number(a[i]))
+                                : 0;
+                    if (b[1] == 1) {
+                        b[0] += d;
+                    }
+                    else if (b[1] == 2 && b[0] < MSI_LOG10 + Math.log10(d)) {
+                        b[0] += Math.log10(1 + Math.pow(10, Math.log10(d) - b[0]));
+                    }
+                }
+                //Carrying
+                if (b[0] < MSI_LOG10 && b[1]) {
+                    b[0] = Math.pow(10, b[0]);
+                    b[1]--;
+                }
+                else if (b[0] > MSI) {
+                    b[0] = Math.log10(b[0]);
+                    b[1]++;
+                }
+            }
+            x.array[0].repeat = b[0];
+            if (b[1]) {
+                if (x.array.length >= 2 &&
+                    x.array[1].arrow == 1 &&
+                    x.array[1].expans == 1 &&
+                    x.array[1].megota == 1)
+                    x.array[1].repeat += b[1];
+                else
+                    x.array.splice(1, 0, newOperator(b[1], 1, 1, 1));
+            }
+        }
+        if (negateIt)
+            x.sign *= -1;
+        if (recipIt)
+            x.small = !x.small;
+        x.normalize();
+        x.normalize();
+        return x;
+    }
+    static fromObject(powlikeObject) {
+        const obj = new PowiainaNum();
+        obj.resetFromObject({
+            array: [
+                {
+                    arrow: 0,
+                    expans: 1,
+                    megota: 1,
+                    repeat: NaN,
+                },
+            ],
+            small: false,
+            layer: 0,
+            sign: 0,
+        });
+        obj.array = [];
+        if (isExpantaNumArray(powlikeObject)) {
+            for (let i = 0; i < powlikeObject.length; i++) {
+                obj.array[i] = {
+                    arrow: powlikeObject[i][0],
+                    expans: 1,
+                    megota: 1,
+                    repeat: powlikeObject[i][1],
+                };
+            }
+            obj.small = false;
+            obj.sign = 1;
+            obj.layer = 0;
+            return obj;
+        }
+        else if (isIBreakEternity(powlikeObject)) {
+            let res = powlikeObject;
+            let reciprocated = res.mag < 0;
+            let res2 = new PowiainaNum(1);
+            if (res.layer >= MSI)
+                res2.array = [
+                    newOperator(Math.log10(res.layer)),
+                    newOperator(1, 1),
+                    newOperator(1, 2),
+                ];
+            else if (res.layer >= 1)
+                res2.array = [
+                    newOperator(Math.abs(res.mag)),
+                    newOperator(res.layer, 1),
+                ];
+            else
+                res2.array = [newOperator(res.mag)];
+            res2.small = reciprocated;
+            res2.normalize();
+            return res2;
+        }
+        else if (isPowiainaNum01XArray(powlikeObject)) {
+            const arrayobj = powlikeObject;
+            obj.array[0] = newOperator(arrayobj[0]);
+            for (let i = 1; i < arrayobj.length; i++) {
+                const b = arrayobj[i];
+                obj.array[1] = newOperator(b[1], replaceXToInfinity(b[0]), replaceXToInfinity(b[2]), b[3]);
+            }
+            obj.small = false;
+            obj.sign = 1;
+            obj.layer = 0;
+            return obj;
+        }
+        else {
+            obj.resetFromObject(powlikeObject);
+            return obj;
+        }
+    }
+    /**
+     * A property array value for version 0.1.x PowiainaNum.
+     */
+    get arr01() {
+        const res = [0];
+        for (let i = 0; i < this.array.length; i++) {
+            if (i == 0)
+                res[0] = this.array[i].repeat;
+            else {
+                // @ts-ignore
+                res[i] = [0, 0, 0, 0];
+                // @ts-ignore
+                res[i][0] = this.array[i].arrow == Infinity ? "x" : this.array[i].arrow;
+                // @ts-ignore
+                res[i][1] = this.array[i].repeat;
+                // @ts-ignore
+                res[i][2] =
+                    this.array[i].expans == Infinity ? "x" : this.array[i].expans;
+                // @ts-ignore
+                res[i][3] = this.array[i].megota;
+            }
+        }
+        return res;
+    }
+    //#endregion
+    //#region useless functions
+    /**
+     * This function is for NaNe308, if you want to calculate G(x), use this function directly.
+     */
+    static grahalFunction(layers2) {
+        const layers = new PowiainaNum(layers2);
+        if (!layers.isInt() || layers.lt(0) || layers.isNaN())
+            return PowiainaNum.NaN.clone();
+        if (layers.eq(1))
+            return new PowiainaNum("10^^^(10^)^7625597484984 3638334640023.7783");
+        else if (layers.lte(MSI)) {
+            return new PowiainaNum(`(10{!})^${layers.toNumber()} 10^^^(10^)^7625597484984 3638334640023.7783`);
+        }
+        else {
+            return PowiainaNum.BEAF(3, layers, 1, 2);
+        }
+    }
+    //#endregion
+    //#region other functions
+    /**
+     * Normalize functions will make this number convert into standard format.(it also change `this`, like [].sort)
+     * @returns normalized number
+     */
+    normalize() {
+        //TODO: normalize
+        let renormalize = true;
+        const x = this;
+        if (this.array === undefined) {
+            x.array = [newOperator(NaN, 0, 1, 1)];
+        }
+        if (this.sign === undefined)
+            this.sign = 0;
+        if (this.layer === undefined)
+            this.layer = 0;
+        for (let i = 0; i < this.array.length; i++) {
+            // Check what is infinity
+            if (this.array[i].repeat == Infinity) {
+                this.array = [
+                    {
+                        arrow: 0,
+                        expans: 1,
+                        megota: 1,
+                        repeat: Infinity,
+                    },
+                ];
+                this.layer = 0;
+                return this;
+            }
+        }
+        for (let i = 1; i < x.array.length; ++i) {
+            const e = x.array[i];
+            if (e.arrow === null || e.arrow === undefined) {
+                e.arrow = 0;
+            }
+            if (e.expans === null || e.expans === undefined) {
+                e.expans = 1;
+            }
+            if (e.megota === null || e.megota === undefined) {
+                e.megota = 1;
+            }
+            if (isNaN(e.arrow) ||
+                isNaN(e.repeat) ||
+                isNaN(e.expans) ||
+                isNaN(e.megota)) {
+                x.array = [newOperator(NaN, 0, 1, 1)];
+                return x;
+            }
+            if (!isFinite(e.repeat) || !isFinite(e.megota)) {
+                x.array = [newOperator(Infinity, 0, 1, 1)];
+                return x;
+            }
+            if (!Number.isInteger(e.arrow))
+                e.arrow = Math.floor(e.arrow);
+            if (!Number.isInteger(e.repeat))
+                e.repeat = Math.floor(e.repeat);
+            if (!Number.isInteger(e.expans))
+                e.expans = Math.floor(e.expans);
+            if (!Number.isInteger(e.megota))
+                e.megota = Math.floor(e.megota);
+        }
+        if (!x.array.length) {
+            x.small = !x.small;
+            x.array = [newOperator(Infinity)]; // if no array set zero
+        }
+        do {
+            renormalize = false;
+            // Sort arrays.
+            this.array.sort(arraySortFunction);
+            for (let i = 1; i < x.array.length - 1; ++i) {
+                if (x.array[i].arrow == x.array[i + 1].arrow &&
+                    x.array[i].expans == x.array[i + 1].expans &&
+                    x.array[i].megota == x.array[i + 1].megota) {
+                    // same array's merge
+                    x.array[i].repeat += x.array[i + 1].repeat;
+                    x.array.splice(i + 1, 1);
+                    --i;
+                    renormalize = true;
+                }
+            }
+            for (let i = 1; i < x.array.length; ++i) {
+                // If there is a 0 repeat operator, remove it.
+                if (x.array[i].arrow !== 0 &&
+                    (x.array[i].repeat === 0 ||
+                        x.array[i].repeat === null ||
+                        x.array[i].repeat === undefined)) {
+                    x.array.splice(i, 1);
+                    --i;
+                    continue;
+                }
+                // If there is a operator which arrow 0 and brace count >=2
+                // replace it as arrow replacement operaotr
+                if (x.array[i].arrow == 0 && x.array[i].expans >= 2) {
+                    x.array[i].arrow = Infinity;
+                    x.array[i].valuereplaced = 0;
+                    x.array[i].expans = x.array[i].expans - 1;
+                }
+            }
+            if (x.array.length > PowiainaNum.maxOps)
+                x.array.splice(1, x.array.length - PowiainaNum.maxOps); // max operators check
+            // for any 10^a but a >log10(MSI), replace to regular 10^a
+            if (this.array.length >= 2 &&
+                this.array[1].arrow == 1 &&
+                this.array[1].repeat >= 1 &&
+                this.array[0].repeat < MSI_LOG10) {
+                this.setOperator(this.array[1].repeat - 1, 1);
+                this.setOperator(10 ** this.array[0].repeat, 0);
+                renormalize = true;
+            }
+            if (this.getOperator(0) > MSI && isFinite(this.getOperator(0))) {
+                this.setOperator(this.getOperator(1) + 1, 1);
+                this.setOperator(Math.log10(this.getOperator(0)), 0);
+                renormalize = true;
+            }
+            if (this.array[this.array.length - 1].megota > MSI) {
+                this.layer++;
+                this.array = [newOperator(this.array[this.array.length - 1].megota)];
+                renormalize = true;
+            }
+            else if (this.layer &&
+                this.array.length == 1 &&
+                this.array[0].arrow === 0) {
+                this.layer--;
+                this.array = [
+                    newOperator(10),
+                    newOperator(1, 10, 10, this.array[0].repeat),
+                ];
+                renormalize = true;
+            }
+            // for a<1, turn into reciprocate
+            if (this.array.length == 1 && this.array[0].repeat < 1) {
+                this.array[0].repeat = 1 / this.array[0].repeat;
+                this.small = !this.small;
+                renormalize = true;
+            }
+            // for a = 1, small should false.
+            if (this.array.length == 1 && this.array[0].repeat == 1 && this.small) {
+                this.small = false;
+                renormalize = true;
+            }
+            // for any 10{!}^t x, replace to 10{!}^t-1 10{x}10
+            if (this.array.length >= 2 && !isFinite(this.array[1].arrow)) {
+                if (this.array[1].repeat > 1) {
+                    this.array.push(newOperator(this.array[1].repeat - 1, 1 / 0, this.array[1].expans, this.array[1].megota));
+                    this.array[1].repeat = 1;
+                    this.array[1].arrow = this.array[0].repeat;
+                    this.array[0].repeat = 10;
+                }
+                else {
+                    this.array[1].arrow = this.array[0].repeat;
+                    this.array[0].repeat = 10;
+                }
+            }
+            // for any 10{X>9e15}10 finite, replace into 10{!}X;
+            if (this.array.length >= 2 &&
+                this.array[1].arrow >= MSI &&
+                isFinite(this.array[1].arrow)) {
+                this.array[0].repeat = this.array[1].arrow;
+                this.array[1] = newOperator(1, Infinity, this.array[1].expans, this.array[1].megota);
+            }
+            // for any (10{y=finite>=2})^z x x<9e15, convert to (10{y})^(z-1) (10{y-1}^(x-1) 10)
+            if (this.array.length >= 2 &&
+                this.array[1].arrow >= 2 &&
+                this.array[0].repeat < MSI &&
+                isFinite(this.array[1].arrow)) {
+                let x = this.array[0].repeat;
+                let y = this.array[1].arrow;
+                let z = this.array[1].repeat;
+                this.array[0].repeat = 10;
+                this.array.splice(2, 0, newOperator(z - 1, y, this.array[1].expans, this.array[1].megota));
+                this.array[1] = newOperator(x - 1, y - 1, this.array[1].expans, this.array[1].megota);
+            }
+            while (x.array.length >= 2 &&
+                x.array[0].repeat == 1 &&
+                x.array[1].repeat) {
+                // for any 10{X}10{X} 1, turn into 10{X}10
+                // [1, [R=sth, A=sth, E=sth, M=sth]]
+                if (x.array[1].repeat > 1) {
+                    x.array[1].repeat--;
+                }
+                else {
+                    x.array.splice(1, 1);
+                }
+                x.array[0].repeat = 10;
+                renormalize = true;
+            }
+            if (x.array.length >= 2 &&
+                x.array.length < PowiainaNum.maxOps &&
+                x.array[0].repeat < MSI &&
+                x.array[1].arrow >= 2 &&
+                x.array[1].repeat > 1 && //10^^^ 10
+                isFinite(x.array[1].arrow)) {
+                // for any (10{A sample=2})^k 1e9, turn into (10{A})^k-1  (10{A-1})^1e9-1 10
+                // But dont convert when a is infinite
+                // [1e9, [R=K, A=2, sth, sth]]
+                x.array[1].repeat--;
+                x.array.splice(1, 0, newOperator(x.array[0].repeat - 1, x.array[1].arrow - 1, x.array[1].expans, x.array[1].megota));
+                x.array[0].repeat = 10;
+                renormalize = true;
+            }
+            // for any (10{A=2})^1e16 10, turn into (10{A+1}) 1e16
+            if (x.array.length >= 2 &&
+                x.array[1].repeat > MSI &&
+                x.array[1].arrow !== Infinity) {
+                x.array[1].arrow++;
+                x.array[0].repeat = x.array[1].repeat;
+                x.array[1].repeat = 1;
+                renormalize = true;
+            }
+            // for any (10{x})^1e16 10, turn into (10{1,2}) 1e16
+            if (x.array.length >= 2 &&
+                x.array[1].repeat > MSI &&
+                x.array[1].arrow === Infinity) {
+                x.array[1].arrow = 1;
+                x.array[1].expans++;
+                x.array[0].repeat = x.array[1].repeat;
+                x.array[1].repeat = 1;
+                renormalize = true;
+            }
+        } while (renormalize);
+        return this;
+    }
+    /**
+     * @returns  a PowiainaNum object which deep copied from `this` object.
+     */
+    clone() {
+        const obj = new PowiainaNum();
+        obj.resetFromObject(this);
+        return obj;
+    }
+    /**
+     * Set `this` from a object(deep-copy)
+     * @param powlikeObject
+     * @returns
+     */
+    resetFromObject(powlikeObject) {
+        if (!powlikeObject.array) {
+            return;
+        }
+        this.array = [];
+        for (let i = 0; i < powlikeObject.array.length; i++) {
+            this.array[i] = {
+                arrow: powlikeObject.array[i].arrow,
+                expans: powlikeObject.array[i].expans,
+                megota: powlikeObject.array[i].megota,
+                repeat: powlikeObject.array[i].repeat,
+                valuereplaced: powlikeObject.array[i].valuereplaced,
+            };
+        }
+        this.small = powlikeObject.small;
+        this.sign = powlikeObject.sign;
+        this.layer = powlikeObject.layer;
+        return this;
+    }
+}
+_a = Symbol.toStringTag;
+//#endregion
+//#region constants
+/**
+ * Zero
+ */
+PowiainaNum.ZERO = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: Infinity,
+        },
+    ],
+    small: true,
+    layer: 0,
+    sign: 0,
+});
+/**
+ * One
+ */
+PowiainaNum.ONE = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: 1,
+        },
+    ],
+    small: false,
+    layer: 0,
+    sign: 1,
+});
+/**
+ * The value of the largest integer n such that n and n + 1 are both
+ * exactly representable as a Number value = 9007199254740991 = 2^53 − 1.
+ */
+PowiainaNum.MSI = new PowiainaNum(MSI);
+/**
+ * MSI's reciprocate value, = 1/9007199254740991.
+ */
+PowiainaNum.MSI_REC = (function () {
+    const obj = new PowiainaNum(MSI);
+    obj.small = true;
+    return obj;
+})();
+/**
+ * 10^(MSI) = 10^9007199254740991.
+ */
+PowiainaNum.E_MSI = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: MSI,
+        },
+        { arrow: 1, expans: 1, megota: 1, repeat: 1 },
+    ],
+    small: false,
+    layer: 0,
+    sign: 1,
+});
+/**
+ * 10^10^(MSI) = 10^10^9007199254740991.
+ */
+PowiainaNum.EE_MSI = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: MSI,
+        },
+        { arrow: 1, expans: 1, megota: 1, repeat: 2 },
+    ],
+    small: false,
+    layer: 0,
+    sign: 1,
+});
+/**
+ * 10^(MSI) 's reciprocate value, = 10^-9007199254740991.
+ */
+PowiainaNum.E_MSI_REC = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: MSI,
+        },
+        { arrow: 1, expans: 1, megota: 1, repeat: 1 },
+    ],
+    small: true,
+    layer: 0,
+    sign: 1,
+});
+/**
+ * Tetrated MSI, = 10↑↑9007199254740991.
+ */
+PowiainaNum.TETRATED_MSI = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: 1e10,
+        },
+        { arrow: 1, expans: 1, megota: 1, repeat: MSI - 2 },
+    ],
+    small: false,
+    layer: 0,
+    sign: 1,
+});
+/**
+ * Pentated MSI, = 10↑↑↑9007199254740991.
+ */
+PowiainaNum.PENTATED_MSI = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: 10,
+        },
+        { arrow: 2, expans: 1, megota: 1, repeat: MSI - 1 },
+    ],
+    small: false,
+    layer: 0,
+    sign: 1,
+});
+/**
+ * Tritri, = 3↑↑↑3 = power tower with height 7625597484987 base 3.
+ */
+PowiainaNum.TRITRI = new PowiainaNum({
+    small: false,
+    layer: 0,
+    sign: 1,
+    array: [
+        newOperator(3638334640023.7783, 0, 1, 1),
+        newOperator(7625587484984, 1, 1, 1),
+    ],
+});
+/**
+ * The Graham's Number, = G^64(4)
+ *
+ * = 3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{
+ * 3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3{3↑↑↑↑3
+ * }3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3
+ * }3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3}3
+ */
+PowiainaNum.GRAHAMS_NUMBER = new PowiainaNum("(10{!})^63 10^^^(10^)^7625597484984 3638334640023.7783");
+/**
+ * Positive Infinity.
+ */
+PowiainaNum.POSITIVE_INFINITY = new PowiainaNum(Infinity);
+/**
+ * Negative Infinity.
+ */
+PowiainaNum.NEGATIVE_INFINITY = new PowiainaNum(-Infinity);
+PowiainaNum.NaN = new PowiainaNum({
+    array: [
+        {
+            arrow: 0,
+            expans: 1,
+            megota: 1,
+            repeat: NaN,
+        },
+    ],
+    small: false,
+    layer: 0,
+    sign: 0,
+});
+/**
+ * The mathematical constant e. This is Euler's number, the base of natural logarithms.
+ */
+PowiainaNum.E = new PowiainaNum(Math.E);
+/**
+ * The natural logarithm of 2 = ln(2).
+ */
+PowiainaNum.LN2 = new PowiainaNum(Math.LN2);
+/**
+ * The natural logarithm of 10.
+ */
+PowiainaNum.LN10 = new PowiainaNum(Math.LN10);
+/**
+ * The base-2 logarithm of e = log_2(e).
+ */
+PowiainaNum.LOG2E = new PowiainaNum(Math.LOG2E);
+/**
+ * The base-10 logarithm of e = log_10(e).
+ */
+PowiainaNum.LOG10E = new PowiainaNum(Math.LOG10E);
+/**
+ * Pi(). This is the ratio of the circumference of a circle to its diameter.
+ */
+PowiainaNum.PI = new PowiainaNum(Math.PI);
+/**
+ * The square root of 0.5, or, equivalently, one divided by the square root of 2.
+ *
+ * = (√2)/2 = √(0.5)
+ */
+PowiainaNum.SQRT1_2 = new PowiainaNum(Math.SQRT1_2);
+/**
+ * The square root of 2 = √2.
+ */
+PowiainaNum.SQRT2 = new PowiainaNum(Math.SQRT2);
+PowiainaNum.maxOps = 100;
+PowiainaNum.POW_2_44_MOD_PI = 1.701173079953;
+//#endregion
+PowiainaNum.arrowFuncMap = new Map();
+PowiainaNum.beafFuncMap = new Map();
+//#region configurations
+/**
+ * If you set this config to true,
+ *  the `fromString` method will try to parse the string to `PowiainaNum` class with `break_eternity.js` similar `fromString` method, if cannot parse correctly, the program will use `PowiainaNum.js` `fromString` method.
+ */
+PowiainaNum.usingBreakEternityLikeFromString = true;
+/**
+ * If you set this config to true, the `constructor` method will return Zero instead of NaN when call new PowiainaNum() with no arguments.
+ */
+PowiainaNum.blankArgumentConstructorReturnZero = false;
+/**
+ * If you set this config to true, when calucation returns NaN, the program will throw error.
+ */
+PowiainaNum.throwErrorOnResultNaN = false;
+
+return PowiainaNum;
+})();
+</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const expr=$("#expr"),out=$("#out"),meta=$("#meta"),hist=$("#hist");
+let ans={n:0n,d:1n},history=[],grouped=false,lastText="";
+
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a};
+const R=(n,d=1n)=>{if(d===0n)throw new Error("Division by zero");if(d<0n){n=-n;d=-d}const g=gcd(n,d)||1n;return{n:n/g,d:d/g}};
+const isInt=x=>x.d===1n;
+const needInt=(x,w)=>{if(!isInt(x))throw new Error(w+" needs whole numbers");return x.n};
+/* Approximation backend: PowiainaNum. Exact BigInt rationals are used while results stay small. */
+const BIG=new Error("big");
+const PN=PowiainaNum;
+const bigPN=n=>{const s=n.toString();return s.length<=15?new PN(Number(s)):new PN(s[0]+"."+s.slice(1,16)+"e"+(s.length-1))};
+const toPN=v=>{
+  if(v.n===0n)return new PN(0);
+  const p=bigPN(v.n<0n?-v.n:v.n),q=v.d===1n?p:p.div(bigPN(v.d));
+  return v.n<0n?q.neg():q;
+};
+const ap=(pn,x)=>({ap:1,pn,s:pn.sign<0?-1:1,...x});
+const lab=s=>({ap:1,s:1,lab:s});
+const A=v=>v.ap?v:ap(toPN(v));
+const fin=p=>!p.isNaN()&&p.isFinite();
+const chk=p=>{
+  if(p.isNaN())throw new Error("Result is not a real number");
+  if(!p.isFinite())throw new Error("Result is beyond what PowiainaNum can hold");
+  return p;
+};
+const viaPN=(f,l)=>{try{const r=f();if(fin(r))return ap(r)}catch(e){}return lab(l())};
+const pnL=L=>{const e=bigPN(L<0n?-L:L).div(new PN("1e60"));return new PN(10).pow(L<0n?e.neg():e)};
+const bigStr=n=>{const s=n.toString();return s.length>60?s.slice(0,20)+"…("+s.length+" digits)":s};
+const L2=(a,b)=>a.lab?a:b.lab?b:null;
+const neg=v=>v.lab?v:ap(v.pn.neg());
+const add=(a,b)=>L2(a,b)||(a.ap||b.ap?ap(chk(A(a).pn.add(A(b).pn))):R(a.n*b.d+b.n*a.d,a.d*b.d));
+const sub=(a,b)=>L2(a,b)||(a.ap||b.ap?ap(chk(A(a).pn.sub(A(b).pn))):R(a.n*b.d-b.n*a.d,a.d*b.d));
+const mul=(a,b)=>L2(a,b)||(a.ap||b.ap?ap(chk(A(a).pn.mul(A(b).pn))):R(a.n*b.n,a.d*b.d));
+const div=(a,b)=>{
+  const q=L2(a,b);if(q)return q;
+  if(a.ap||b.ap){const y=A(b);if(y.pn.isZero())throw new Error("Division by zero");return ap(chk(A(a).pn.div(y.pn)))}
+  return R(a.n*b.d,a.d*b.n);
+};
+const fl=v=>v.lab?Infinity:v.ap?v.pn.toNumber():(v.d===1n?Number(v.n):Number(v.n)/Number(v.d));
+const xs=x=>x.lab?x.lab:x.ap?fmtA(x):x.d===1n&&absB(x.n)<10n**15n?x.n.toString():fmtA(A(x));
+const symF=(al,n,t=1)=>lab("f_"+os(al)+(t>1?"^"+t:"")+"("+xs(n)+")");
+
+function pow(a,b){
+  const q=L2(a,b);if(q)return q;
+  if(!a.ap&&!b.ap&&isInt(b)){
+    try{return powX(a,b)}catch(e){if(e!==BIG)throw e}
+    if(a.n!==0n){
+      // too many digits to write out: keep log10 of the result to 60 digits (fewer valid mantissa digits when the exponent is long)
+      const L=b.n*(lgF(a.n<0n?-a.n:a.n)-lgF(a.d)),dg=Math.min(30,56-absB(b.n).toString().length);
+      if(dg>=3){const p=pnL(L);if(fin(p))return ap(a.n<0n&&b.n%2n?p.neg():p,{P:L,dg});}
+    }
+  }
+  if(a.ap?a.s<0:a.n<0n){
+    if(b.ap||!isInt(b))throw new Error("A negative base needs a whole-number exponent");
+  }
+  const r=ap(chk(A(a).pn.pow(A(b).pn)));
+  // tetration step: if the exponent's log is known to 60 digits, keep log10(log10(result)) to 60 digits too
+  if(!a.ap&&a.n>=2n*a.d&&b.P!==undefined&&b.s>0){r.P2=b.P+lnF(lgF(a.n)-lgF(a.d))*F/LN10;r.dg=b.dg}
+  return r;
+}
+function tet(a,b){
+  const q=L2(a,b);if(q)return q;
+  const c=fl(b);
+  if(c<0||c!==c||(isFinite(c)&&!Number.isInteger(c)))throw new Error("Tetration height must be a non-negative whole number");
+  const lbl=()=>xs(a)+"{2}"+xs(b);
+  if(!isFinite(c))return viaPN(()=>A(a).pn.arrow(2)(b.pn),lbl);
+  let r=R(1n);
+  for(let i=0;i<c&&i<1000000;i++){
+    // after the first approximate step (which keeps its extra digits) hand the rest to PowiainaNum
+    if(r.ap&&r.P===undefined&&c-i>1)return viaPN(()=>A(a).pn.tetrate(c-i,r.pn),lbl);
+    r=pow(a,r);
+  }
+  return r;
+}
+/* Knuth arrows: a{n}c = a up-arrow^n c. n=0 multiplies, 1 is power, 2 is tetration. */
+function hyper(a,n,c){
+  if(typeof n==="object"){   // approximate arrow count, handled by PowiainaNum directly
+    const q=L2(a,c)||(n.lab?n:null);if(q)return q;
+    return viaPN(()=>A(a).pn.arrow(n.pn)(A(c).pn),()=>xs(a)+"{"+xs(n)+"}"+xs(c));
+  }
+  if(n<0n)throw new Error("Arrow count must be a non-negative whole number");
+  if(n===0n)return mul(a,c);
+  if(n===1n)return pow(a,c);
+  if(n===2n)return tet(a,c);
+  const q=L2(a,c);if(q)return q;
+  const f=fl(c);
+  if(f<0||f!==f||(isFinite(f)&&!Number.isInteger(f)))throw new Error("Arrow right operand must be a non-negative whole number");
+  if(!a.ap&&!c.ap&&a.d===1n&&a.n>0n&&a.n<=1000n&&f<=3&&n<=4n){
+    if(f===0)return R(1n);
+    let r=a;for(let i=1;i<f;i++)r=hyper(a,n-1n,r);
+    return r;
+  }
+  return viaPN(()=>A(a).pn.arrow(Number(n))(A(c).pn),()=>xs(a)+"{"+n+"}"+xs(c));
+}
+function factA(a){
+  if(a.s<0)throw new Error("Factorial needs a non-negative number");
+  return ap(chk(a.pn.factorial()));
+}
+function factP(n){
+  const lnN=lgF(n)*LN10/F,inv=F/n,i3=inv*inv/F*inv/F,i5=i3*inv/F*inv/F;
+  const lf=n*lnN-n*F+(lnF(2n*PI60)+lnN)/2n+inv/12n-i3/360n+i5/1260n;
+  const L=lf*F/LN10,dg=Math.min(30,56-n.toString().length);
+  if(dg<3)return factA(A(R(n)));
+  return ap(pnL(L),{P:L,dg});
+}
+function fact(a){
+  if(a.lab)return a;
+  if(a.ap)return factA(a);
+  const n=needInt(a,"Factorial");
+  if(n<0n)throw new Error("Factorial needs a non-negative number");
+  if(n>30000n)return factP(n);
+  const prod=(lo,hi)=>{if(lo>hi)return 1n;if(lo===hi)return lo;const m=(lo+hi)/2n;return prod(lo,m)*prod(m+1n,hi)};
+  return R(prod(1n,n));
+}
+function sqrtA(a){
+  if(a.lab)return a;
+  if(a.s<0)throw new Error("Square root of a negative number");
+  return ap(chk(a.pn.sqrt()));
+}
+function noteA(v){
+  if(v.lab)return v.note||"Symbolic: too large to evaluate";
+  if(v.P2!==undefined)return "Tower too tall for its own leading digits: shown as 10^X with X to "+(v.dg||30)+" digits";
+  if(v.P!==undefined){const d=sciP(v).ex+1n;return "Approximation to "+(v.dg||30)+" digits"+(d>0n?" · about "+(d.toString().length>60?bigStr(d):groupDigits(d.toString()))+" digits":"")}
+  return "PowiainaNum approximation";
+}
+function fmtPN(s){
+  let m=/^(-?)(\/?)e(\d+(?:\.\d+)?)$/.exec(s);
+  if(m){
+    const X=Number(m[3])*(m[2]?-1:1),E=Math.floor(X),d=Math.max(3,15-String(Math.abs(E)).length);
+    return m[1]+Math.pow(10,X-E).toPrecision(d)+"e"+(E<0?"-":"+")+Math.abs(E);
+  }
+  m=/^(-?)\/(\d+(?:\.\d+)?)$/.exec(s);
+  return m?m[1]+"1/"+m[2]:s;
+}
+function fmtA(v){
+  if(v.lab)return v.lab;
+  if(v.P!==undefined)return sciP(v).text;
+  if(v.P2!==undefined)return "10^("+sciP(v,"P2").text+")";
+  return fmtMode==="p"?fmtPN(v.pn.toString()):fmtUp(v.pn);
+}
+function ksFor(q){const top=q.array&&q.array.length?q.array[q.array.length-1].arrow:0,ks=[];if(top>150)return ks;for(let k=Math.max(2,top-1);k<=top+3;k++)ks.push(k);return ks}
+let fmtMode="b";
+/* Up-arrow format: 10{k}h, using the smallest arrow count k whose height h is below a million */
+function fmtUp(pn){
+  const s=pn.toString(),p=fmtPN(s);
+  if(p!==s||!pn.array||pn.array.length<2)return p;
+  const g=pn.sign<0?"-":"",q=pn.sign<0?pn.neg():pn;
+  for(const k of ksFor(q)){
+    let h;try{h=q.anyarrow_log(k)(10)}catch(e){continue}
+    const x=h.toNumber();
+    if(isFinite(x)&&x<1e6){const t=String(+x.toPrecision(12));return g+(fmtMode==="a"?(k<=6?"10"+"\u2191".repeat(k):"10\u2191^"+k+" ")+t:"10{"+k+"}"+t)}
+  }
+  return s.length>160?s.slice(0,160)+"… ("+s.length+" characters of PowiainaNum notation)":s;
+}
+function logF(kind,v,b){
+  if(v.lab)return v;
+  const pos=x=>x.ap?x.s>0&&!x.pn.isZero():x.n>0n;
+  if(!pos(v))throw new Error("Logarithm needs a positive number");
+  if(b&&(!pos(b)||(!b.ap&&b.n===b.d)))throw new Error("Log base must be positive and not 1");
+  if(!v.ap&&!b){
+    const t=v.n.toString();
+    if(v.d===1n&&/^10*$/.test(t)&&kind==="log10")return R(BigInt(t.length-1));
+    if(v.n===1n&&/^10*$/.test(v.d.toString())&&kind==="log10")return R(-BigInt(v.d.toString().length-1));
+  }
+  const L=x=>x.ap?(x.P!==undefined&&x.s>0?x.P:null):lgF(x.n)-lgF(x.d);   // log10 to 60 digits
+  const lx=L(v);
+  if(b){
+    const lb=L(b);
+    if(lx!==null&&lb!==null&&lb!==0n){
+      const sg=(lx<0n)!==(lb<0n)?-1n:1n,k=sg*((2n*absB(lx)+absB(lb))/(2n*absB(lb)));   // snap results that are whole numbers up to rounding of the 60-digit logs
+      return absB(lx-k*lb)*10n**40n<absB(lb)?R(k):R(lx,lb);
+    }
+    return ap(chk(A(v).pn.log10().div(A(b).pn.log10())));
+  }
+  if(lx!==null)return kind==="log10"?R(lx,F):R(lx*LN10,F*F);
+  if(v.P2!==undefined&&kind==="log10")return ap(pnL(v.P2),{P:v.P2,dg:v.dg});
+  const p=A(v).pn;
+  return ap(chk(kind==="log10"?p.log10():p.ln()));
+}
+/* One-input Ackermann A(n,n): 1, 3, 7, then 2{n-2}(n+3)-3 */
+function ackF(v){
+  const m=needInt(v,"ackermann");
+  if(m<0n)throw new Error("ackermann needs a non-negative whole number");
+  if(m<3n)return R([1n,3n,7n][Number(m)]);
+  return sub(hyper(R(2n),m-2n,R(m+3n)),R(3n));
+}
+/* Approximate FGH equivalent: f_2(n)=n*2^n for small values, then f_(k+1)(n) is about 2{k}n */
+function afgh(v){
+  if(v.lab)return v;
+  if(v.ap?v.s<=0:v.n<=0n)throw new Error("approximateFGH needs a positive number");
+  const p=A(v).pn,x=p.toNumber(),t=n=>String(+n.toPrecision(8)),note="Approximate fast-growing hierarchy equivalent";
+  if(isFinite(x)&&x<1e15){
+    if(x<4)return{...lab("f_1("+t(x/2)+")"),note};
+    let lo=0,hi=60;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(mid*Math.pow(2,mid)<x)lo=mid;else hi=mid}
+    return{...lab("f_2("+t(lo)+")"),note};
+  }
+  for(const k of ksFor(p)){
+    let h;try{h=p.anyarrow_log(k)(2)}catch(e){continue}
+    const n=h.toNumber();
+    if(isFinite(n)&&n<1e6)return{...lab("f_"+(k+1)+"("+t(n)+")"),note};
+  }
+  return{...lab("f_61 or higher"),note};
+}
+function showA(v){
+  lastText=fmtA(v);
+  out.className="";out.textContent="≈ "+lastText;meta.innerHTML="";
+  const i=document.createElement("span");i.textContent=noteA(v);meta.appendChild(i);
+  const c=document.createElement("button");c.textContent="Copy";c.onclick=copy;meta.appendChild(c);
+}
+function sqrt(a){
+  if(a.ap)return sqrtA(a);
+  if(a.n<0n)throw new Error("Square root of a negative number");
+  const S=10n**40n,r=isqrt(a.n*S*S/a.d);
+  return R(r,S);
+}
+
+function sciExact(x){
+  const g=x.n<0n?"-":"",n=absB(x.n),d=x.d;
+  let e=n.toString().length-d.toString().length,q=e>=0?n*10n**41n/(d*10n**BigInt(e)):n*10n**BigInt(41-e)/d;
+  if(q>=10n**41n){e++;q/=10n}else if(q<10n**40n){e--;q*=10n}
+  const s=q.toString();
+  return g+s[0]+"."+s.slice(1,31)+"e"+(e<0?"-":"+")+Math.abs(e);
+}
+
+/* High precision (60 digit fixed point) logs, used for 30-digit approximations */
+const PD=60n,F=10n**PD,PI60=3141592653589793238462643383279502884197169399375105820974944n;
+function lnF(x){
+  const y=(x-F)*F/(x+F),y2=y*y/F;let t=y,s=0n;
+  for(let k=1n;t!==0n;k+=2n){s+=t/k;t=t*y2/F}
+  return 2n*s;
+}
+const LN10=lnF(10n*F);
+const lgF=n=>{const s=n.toString();return BigInt(s.length-1)*F+lnF(BigInt(s.slice(0,61).padEnd(61,"0")))*F/LN10};
+function expF(z){let t=F,s=F;for(let k=1n;t!==0n;k++){t=t*z/F/k;s+=t}return s}
+function sciP(v,k="P"){
+  const Q=v[k];let ex=Q/F;if(Q%F<0n)ex-=1n;
+  const m=expF((Q-ex*F)*LN10/F).toString().padStart(61,"0");
+  return{ex,text:(v.s<0?"-":"")+m[0]+"."+m.slice(1,1+(v.dg||30))+"e"+(ex<0n?"-":"+")+bigStr(absB(ex))};
+}
+/* Fast-growing hierarchy. Ordinals below epsilon0 are Cantor normal form: a list of [exponent, coefficient]. */
+const cmpO=(a,b)=>{
+  for(let i=0;i<a.length&&i<b.length;i++){
+    const c=cmpO(a[i][0],b[i][0]);if(c)return c;
+    if(a[i][1]!==b[i][1])return a[i][1]-b[i][1];
+  }
+  return a.length-b.length;
+};
+const addO=(a,b)=>{
+  if(!b.length)return a;
+  const k=a.filter(t=>cmpO(t[0],b[0][0])>=0).map(t=>t.slice());
+  if(k.length&&cmpO(k[k.length-1][0],b[0][0])===0){k[k.length-1][1]+=b[0][1];return k.concat(b.slice(1))}
+  return k.concat(b);
+};
+const isSuccO=a=>a.length>0&&a[a.length-1][0].length===0;
+const predO=a=>{const c=a[a.length-1][1];return c>1?a.slice(0,-1).concat([[[],c-1]]):a.slice(0,-1)};
+function limO(a,n){
+  const [e,c]=a[a.length-1],pre=a.slice(0,-1);
+  if(c>1)pre.push([e,c-1]);
+  if(isSuccO(e)){const p=predO(e);return n>0?pre.concat([[p,n]]):pre}
+  return pre.concat([[limO(e,n),1]]);
+}
+function os(a){
+  if(!a.length)return "0";
+  return a.map(([e,c])=>{
+    if(!e.length)return String(c);
+    const x=os(e),b=x==="1"?"ω":"ω^"+(x.includes("+")?"("+x+")":x);
+    return c>1?b+"·"+c:b;
+  }).join("+");
+}
+const smallInt=x=>!x.ap&&x.d===1n&&x.n>=0n&&x.n<=100000n;
+function fgh(al,n){
+  if(!al.length)return add(n,R(1n));
+  if(isSuccO(al)){
+    const b=predO(al),m=b.length===0?0:(b.length===1&&!b[0][0].length?b[0][1]:-1);
+    if(m>30)return hyper(R(2n),BigInt(m),n);
+    if(m===0)return mul(n,R(2n));
+    if(m===1)return mul(n,pow(R(2n),n));
+    const c=fl(n);
+    if(m>=2&&(!isFinite(c)||c>1000))return hyper(R(2n),BigInt(m),n); // f_(m+1)(n) is about 2{m}n
+    if(!isFinite(c)||c>1000)return symF(al,n);
+    let r=n;
+    for(let i=0;i<c;i++){
+      if(m<0&&!smallInt(r))return symF(b,r,c-i);
+      r=fgh(b,r);
+    }
+    return r;
+  }
+  if(!smallInt(n))return symF(al,n);
+  return fgh(limO(al,Number(n.n)),n);
+}
+const absB=x=>x<0n?-x:x;
+
+function powX(a,b){
+  const e=b.n;
+  if(a.n===0n&&e<0n)throw new Error("Division by zero");
+  const ae=absB(e);
+  if(!(a.d===1n&&absB(a.n)<2n)){const digits=BigInt((a.n>a.d?a.n:a.d).toString().length);if(ae>2000000n||digits*ae>500000n)throw BIG}
+  const r=R(a.n**ae,a.d**ae);
+  return e<0n?R(r.d,r.n):r;
+}
+function isqrt(n){
+  if(n<2n)return n;
+  let x=1n<<BigInt((n.toString(2).length+1)>>1);
+  for(;;){const y=(x+n/x)>>1n;if(y>=x)return x;x=y}
+}
+function mod(a,b){
+  const x=needInt(a,"Mod"),y=needInt(b,"Mod");
+  if(y===0n)throw new Error("Division by zero");
+  let r=x%y;if(r<0n&&y>0n||r>0n&&y<0n)r+=y;
+  return R(r);
+}
+
+function tokenize(s){
+  const re=/\s*((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z][a-zA-Z0-9]*|\^+|↑+|\*\*|[-+*\/!%(),{}×÷−])/y;
+  const t=[];let m;re.lastIndex=0;
+  s=s.trim();
+  while(re.lastIndex<s.length){
+    m=re.exec(s);
+    if(!m)throw new Error("Unexpected character at position "+(re.lastIndex+1));
+    let v=m[1];
+    if(v==="×")v="*";else if(v==="÷")v="/";else if(v==="−")v="-";
+    t.push(v);
+  }
+  return t;
+}
+function evaluate(src){
+  src=src.replace(/ω/g,"w").replace(/f_\(([^()]+)\)\(/g,"f($1,").replace(/f_([A-Za-z0-9+*^]+)\(/g,"f($1,");
+  const t=tokenize(src);let i=0;
+  const peek=()=>t[i],next=()=>t[i++];
+  const expect=c=>{if(next()!==c)throw new Error("Expected "+c)};
+  function num(s){
+    const [m,x="0"]=s.toLowerCase().split("e"),[a,b=""]=m.split("."),e=Number(x)-b.length;
+    if(Math.abs(e)>1000000)throw new Error("Exponent too large in number");
+    const v=BigInt((a||"0")+b);
+    return e>=0?R(v*10n**BigInt(e)):R(v,10n**BigInt(-e));
+  }
+  // ordinals below epsilon0, written with w for omega
+  function ordSum(){let a=ordTerm();while(peek()==="+"){next();a=addO(a,ordTerm())}return a}
+  function ordTerm(){
+    let a=ordPow();
+    while(peek()==="*"){next();const k=Number(next());if(!(k>=0))throw new Error("Ordinal multiplier must be a whole number");a=k&&a.length?[[a[0][0],a[0][1]*k],...a.slice(1)]:[]}
+    return a;
+  }
+  function ordPow(){
+    const k=next();
+    if(k==="w"){if(peek()==="^"){next();return[[ordPow(),1]]}return[[[[[],1]],1]]}
+    if(/^\d+$/.test(k||"")){const c=Number(k);return c>0?[[[],c]]:[]}
+    if(k==="("){const a=ordSum();expect(")");return a}
+    throw new Error("Ordinal expected: a whole number, w, or w^…");
+  }
+  function expression(){
+    let v=term();
+    while(peek()==="+"||peek()==="-"){const o=next(),r=term();v=o==="+"?add(v,r):sub(v,r)}
+    return v;
+  }
+  function term(){
+    let v=unary();
+    while(peek()==="*"||peek()==="/"||peek()==="%"){
+      const o=next(),r=unary();
+      v=o==="*"?mul(v,r):o==="/"?div(v,r):mod(v,r);
+    }
+    return v;
+  }
+  function unary(){
+    if(peek()==="-"){next();const v=unary();return v.ap?neg(v):R(-v.n,v.d)}
+    if(peek()==="+"){next();return unary()}
+    return power();
+  }
+  function power(){
+    let b=postfix();
+    const k=peek();
+    if(k==="**"){next();return pow(b,unary())}
+    if(k&&/^[\^↑]+$/.test(k)){next();return hyper(b,BigInt(k.length),unary())}
+    if(k==="{"){next();const n=expression();expect("}");return hyper(b,n.ap?n:needInt(n,"Arrow count"),unary())}
+    return b;
+  }
+  function postfix(){
+    let v=primary();
+    while(peek()==="!"){next();v=fact(v)}
+    return v;
+  }
+  function primary(){
+    const k=next();
+    if(k===undefined)throw new Error("Expression ended early");
+    if(/^[\d.]/.test(k))return num(k);
+    if(k==="("){const v=expression();expect(")");return v}
+    if(k==="ans")return ans;
+    if(k==="sqrt"){expect("(");const v=expression();expect(")");return sqrt(v)}
+    if(k==="gcd"||k==="mod"){
+      expect("(");const a=expression();expect(",");const b=expression();expect(")");
+      return k==="gcd"?R(gcd(needInt(a,"gcd"),needInt(b,"gcd"))):mod(a,b);
+    }
+    const kl=k.toLowerCase();
+    if(kl==="log10"||kl==="ln"||kl==="log"){expect("(");const v=expression();let b=null;if(kl==="log"&&peek()===","){next();b=expression()}expect(")");return logF(kl,v,b)}
+    if(kl==="ackermann"||kl==="ack"){expect("(");const v=expression();expect(")");return ackF(v)}
+    if(kl==="approximatefgh"||kl==="afgh"){expect("(");const v=expression();expect(")");return afgh(v)}
+    if(k==="f"){expect("(");const al=ordSum();expect(",");const n=expression();expect(")");return fgh(al,n)}
+    if(k==="fact"){expect("(");const v=expression();expect(")");return fact(v)}
+    throw new Error("Unexpected "+k);
+  }
+  if(!t.length)throw new Error("Type an expression first");
+  const v=expression();
+  if(i<t.length)throw new Error("Unexpected "+t[i]);
+  return v;
+}
+
+function groupDigits(s){
+  const parts=[];let end=s.length;
+  while(end>0){parts.unshift(s.slice(Math.max(0,end-3),end));end-=3}
+  return parts.join(",");
+}
+function toDec(x,p=40){
+  const neg=x.n<0n;const n=neg?-x.n:x.n;
+  let ip=(n/x.d).toString(),r=n%x.d,f="";
+  for(let k=0;k<p&&r;k++){r*=10n;f+=(r/x.d).toString();r%=x.d}
+  return{neg,ip,f,exact:r===0n};
+}
+const SHOW_LIMIT=40000;
+function show(x){
+  if(x.ap)return showA(x);
+  if(x.n!==0n&&absB(x.n)*10n**9n<x.d){
+    lastText=sciExact(x);out.className="";out.textContent="≈ "+lastText;meta.innerHTML="";
+    const b=document.createElement("button");b.textContent="Copy";b.onclick=copy;meta.appendChild(b);return;
+  }
+  const d=toDec(x);
+  const digits=d.ip.length;
+  let ip=grouped?groupDigits(d.ip):d.ip;
+  let text=(d.neg?"-":"")+ip+(d.f?"."+d.f:"");
+  lastText=(d.neg?"-":"")+d.ip+(d.f?"."+d.f:"");
+  let shown=text,cut=false;
+  if(shown.length>SHOW_LIMIT){shown=shown.slice(0,SHOW_LIMIT)+"…";cut=true}
+  out.className="";out.textContent=(d.exact?"":"≈ ")+shown;
+  meta.innerHTML="";
+  const info=document.createElement("span");
+  let s=digits+(digits===1?" digit":" digits");
+  if(digits>12){s+=" · "+(d.neg?"-":"")+d.ip[0]+"."+(d.ip.slice(1,7)||"0")+"e+"+(digits-1)}
+  if(cut)s+=" · display trimmed, Copy has all digits";
+  info.textContent=s;meta.appendChild(info);
+  const c=document.createElement("button");c.textContent="Copy";c.onclick=copy;meta.appendChild(c);
+  const g=document.createElement("button");g.textContent=grouped?"Hide commas":"Group digits";
+  g.onclick=()=>{grouped=!grouped;show(ans)};meta.appendChild(g);
+}
+function copy(){
+  const done=()=>{const b=[...meta.querySelectorAll("button")].find(x=>x.textContent==="Copy");if(b){b.textContent="Copied";setTimeout(()=>{b.textContent="Copy"},1200)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastText).then(done,fallback)}else fallback();
+  function fallback(){
+    const ta=document.createElement("textarea");ta.value=lastText;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){}ta.remove();
+  }
+}
+function renderHist(){
+  hist.innerHTML="";
+  if(!history.length){const li=document.createElement("li");li.textContent="Nothing yet.";li.style.cursor="default";hist.appendChild(li);return}
+  history.forEach(h=>{
+    const li=document.createElement("li");
+    const a=document.createElement("small");a.textContent=h.e;
+    const b=document.createElement("span");b.textContent=h.r.length>80?h.r.slice(0,80)+"… ("+h.r.length+" chars)":h.r;
+    li.append(a,b);
+    li.onclick=()=>{expr.value=h.e;expr.focus()};
+    hist.appendChild(li);
+  });
+}
+function run(){
+  const e=expr.value;
+  try{
+    const t0=performance.now();
+    const v=evaluate(e);
+    ans=v;show(v);
+    const ms=Math.round(performance.now()-t0);
+    if(ms>50){const s=document.createElement("span");s.textContent=ms+" ms";meta.prepend(s)}
+    history.unshift({e,r:lastText});history=history.slice(0,8);renderHist();
+  }catch(err){
+    out.className="err";out.textContent=err.message||"Could not calculate";meta.innerHTML="";
+  }
+}
+function insert(txt){
+  const s=expr.selectionStart??expr.value.length,e=expr.selectionEnd??s;
+  expr.value=expr.value.slice(0,s)+txt+expr.value.slice(e);
+  const p=s+txt.length;expr.setSelectionRange(p,p);
+}
+$("#keys").parentElement.addEventListener("click",ev=>{
+  const b=ev.target.closest("button.k");if(!b)return;
+  if(b.dataset.ins!==undefined){insert(b.dataset.ins);expr.focus({preventScroll:true})}
+  else if(b.dataset.act==="clear"){expr.value="";out.className="";out.textContent="Type an expression above and press Evaluate.";meta.innerHTML=""}
+  else if(b.dataset.act==="back"){
+    const s=expr.selectionStart,e=expr.selectionEnd;
+    if(s!==e){insert("")}else if(s>0){expr.value=expr.value.slice(0,s-1)+expr.value.slice(e);expr.setSelectionRange(s-1,s-1)}
+  }else if(b.dataset.act==="eval")run();
+});
+expr.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run()}});
+$("#fmt").addEventListener("change",e=>{fmtMode=e.target.value;if(ans&&ans.ap&&out.className!=="err")showA(ans)});
+$("#go").addEventListener("click",run);
+renderHist();
+})();
+</script>
+<script>
+(function(){
+  var sel=document.getElementById("theme"),root=document.documentElement,key="omegacalc-theme",t="blue";
+  try{var v=localStorage.getItem(key);if(v&&document.querySelector('#theme option[value="'+v+'"]'))t=v}catch(e){}
+  if(t!=="blue")root.setAttribute("data-theme",t);
+  sel.value=t;
+  sel.addEventListener("change",function(){
+    if(sel.value==="blue")root.removeAttribute("data-theme");else root.setAttribute("data-theme",sel.value);
+    try{localStorage.setItem(key,sel.value)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
