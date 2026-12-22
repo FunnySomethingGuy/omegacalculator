@@ -71,14 +71,14 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
 </head>
 <body>
 <main>
-<div class="top"><h1>OmegaCalc<span class="ver">v1.0.1</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+<div class="top"><h1>OmegaCalc<span class="ver">v1.0.2</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
 <div class="layout">
 <section>
   <div class="row"><input id="expr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3{3}3, f_w(3), ackermann(5)…" aria-label="Expression"><button class="go" id="go" type="button">Evaluate</button></div>
   <label class="sec" for="out">Output:</label>
   <div id="out" role="status" aria-live="polite">Type an expression above and press Evaluate.</div>
   <div id="meta"></div>
-  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="b">Up-arrows</option><option value="a">Up-arrows (↑ symbols)</option><option value="p">PowiainaNum / scientific</option></select></div>
+  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="s">Scientific 1.23e456</option><option value="b">Up-arrows 10{n}h</option><option value="a">Up-arrows 10↑↑h</option><option value="n">PowiainaNum notation</option><option value="r">Raw number (up to 10^100,000)</option></select></div>
   <details>
     <summary>Keypad</summary>
     <div id="keypad">
@@ -131,6 +131,7 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
   <details>
     <summary>Changelog</summary>
     <ul>
+      <li><b>v1.0.2:</b> numbers bigger than 2^1024 are shown in scientific form by default, and the Number format menu now changes every result of that size, exact or approximate: Scientific, Up-arrows (10{n}h with the leading digits underneath), PowiainaNum notation, and Raw number, which prints every digit up to 10^100,000. Smaller numbers always show all their digits.</li>
       <li><b>v1.0.1:</b> arrow counts are no longer capped (<code>3{1000}3</code>, <code>3{10^15}3</code> and <code>3^^^^^^^^3</code> all work, as far as PowiainaNum can go). New blue-purple default theme with a theme switcher.</li>
       <li><b>v1.0.0:</b> first OmegaCalc release. PowiainaNum replaces ExpantaNum. Exact answers for small results, 30 leading digits for huge powers, factorials and tetration, scientific input like <code>1.5e300</code>, <code>x**y</code>, three number formats, mobile keypad and history.</li>
     </ul>
@@ -3885,7 +3886,10 @@ function sqrtA(a){
   if(a.s<0)throw new Error("Square root of a negative number");
   return ap(chk(a.pn.sqrt()));
 }
-function noteA(v){
+function noteA(v,ex){
+  if(fmtMode==="r"&&v.pn&&isHuge(v.pn))return "Raw number only works up to 10^100,000, so this is shown in scientific form instead.";
+  if(fmtMode==="r"&&v.pn&&!v.lab)return "Approximate value: only about 15 leading digits are meaningful.";
+  if(ex)return "Exact value, shown to 30 digits. Choose \u201cRaw number\u201d to see every digit (up to 10^100,000).";
   if(v.lab)return v.note||"Symbolic: too large to evaluate";
   if(v.P2!==undefined)return "Tower too tall for its own leading digits: shown as 10^X with X to "+(v.dg||30)+" digits";
   if(v.P!==undefined){const d=sciP(v).ex+1n;return "Approximation to "+(v.dg||30)+" digits"+(d>0n?" · about "+(d.toString().length>60?bigStr(d):groupDigits(d.toString()))+" digits":"")}
@@ -3900,25 +3904,41 @@ function fmtPN(s){
   m=/^(-?)\/(\d+(?:\.\d+)?)$/.exec(s);
   return m?m[1]+"1/"+m[2]:s;
 }
-function fmtA(v){
-  if(v.lab)return v.lab;
-  if(v.P!==undefined)return sciP(v).text;
-  if(v.P2!==undefined)return "10^("+sciP(v,"P2").text+")";
-  return fmtMode==="p"?fmtPN(v.pn.toString()):fmtUp(v.pn);
+const cutS=t=>t.length>240?t.slice(0,240)+"… ("+t.length+" characters)":t;
+const isHuge=pn=>!isFinite(Math.abs(pn.toNumber()));   // beyond 2^1024
+/* Digits of an approximate number below 2^1024: only about 15 are meaningful, the rest are padding */
+function rawApprox(pn){
+  const x=pn.toNumber();
+  if(Math.abs(x)<1e21)return String(x);
+  const [m,e]=x.toExponential(14).split("e"),neg=m[0]==="-";
+  return (neg?"-":"")+m.replace("-","").replace(".","")+"0".repeat(Number(e)-14);
 }
-function ksFor(q){const top=q.array&&q.array.length?q.array[q.array.length-1].arrow:0,ks=[];if(top>150)return ks;for(let k=Math.max(2,top-1);k<=top+3;k++)ks.push(k);return ks}
-let fmtMode="b";
+/* Lines to show for a value. ex is a 30-digit scientific string when the value came from exact math. */
+function fmtLines(v,ex){
+  if(v.lab)return[v.lab];
+  const pn=v.pn,raw=pn.toString();
+  if(fmtMode==="n")return[cutS(raw)];
+  const sci=ex||(v.P!==undefined?sciP(v).text:v.P2!==undefined?"10^("+sciP(v,"P2").text+")":null);
+  if(!isHuge(pn))return[fmtMode==="r"?rawApprox(pn):(sci||cutS(fmtPN(raw)))];
+  if(fmtMode==="b"||fmtMode==="a"){
+    const up=fmtUp(pn),alt=sci||(fmtPN(raw)!==raw?fmtPN(raw):null);
+    return alt&&alt!==up?[up,alt]:[up];
+  }
+  return[sci||cutS(fmtPN(raw))];   // scientific, and the fallback for raw numbers beyond 10^100,000
+}
+function fmtA(v){return fmtLines(v)[0]}
+function ksFor(q){const top=q.array&&q.array.length?q.array[q.array.length-1].arrow:0,ks=[];if(top>150)return ks;for(let k=Math.max(1,top-1);k<=top+3;k++)ks.push(k);return ks}
+let fmtMode="s",hasAns=false;
 /* Up-arrow format: 10{k}h, using the smallest arrow count k whose height h is below a million */
 function fmtUp(pn){
-  const s=pn.toString(),p=fmtPN(s);
-  if(p!==s||!pn.array||pn.array.length<2)return p;
   const g=pn.sign<0?"-":"",q=pn.sign<0?pn.neg():pn;
+  const sym=k=>fmtMode==="a"?(k<=6?"10"+"\u2191".repeat(k):"10\u2191^"+k+" "):"10{"+k+"}";
   for(const k of ksFor(q)){
-    let h;try{h=q.anyarrow_log(k)(10)}catch(e){continue}
+    let h;try{h=k===1?q.log10():q.anyarrow_log(k)(10)}catch(e){continue}
     const x=h.toNumber();
-    if(isFinite(x)&&x<1e6){const t=String(+x.toPrecision(12));return g+(fmtMode==="a"?(k<=6?"10"+"\u2191".repeat(k):"10\u2191^"+k+" ")+t:"10{"+k+"}"+t)}
+    if(isFinite(x)&&x<1e6)return g+sym(k)+String(+x.toPrecision(12));
   }
-  return s.length>160?s.slice(0,160)+"… ("+s.length+" characters of PowiainaNum notation)":s;
+  return g+cutS(q.toString());
 }
 function logF(kind,v,b){
   if(v.lab)return v;
@@ -3962,17 +3982,24 @@ function afgh(v){
     let lo=0,hi=60;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(mid*Math.pow(2,mid)<x)lo=mid;else hi=mid}
     return{...lab("f_2("+t(lo)+")"),note};
   }
+  const l10=p.log10().toNumber();
+  if(isFinite(l10)&&l10<1e6){   // f_2(n)=n*2^n, solve n+log2(n)=log2(x)
+    const l2=l10*Math.log2(10);let n=l2;for(let i=0;i<60;i++)n=l2-Math.log2(n);
+    return{...lab("f_2("+t(n)+")"),note};
+  }
   for(const k of ksFor(p)){
+    if(k<2)continue;
     let h;try{h=p.anyarrow_log(k)(2)}catch(e){continue}
     const n=h.toNumber();
     if(isFinite(n)&&n<1e6)return{...lab("f_"+(k+1)+"("+t(n)+")"),note};
   }
   return{...lab("f_61 or higher"),note};
 }
-function showA(v){
-  lastText=fmtA(v);
-  out.className="";out.textContent="≈ "+lastText;meta.innerHTML="";
-  const i=document.createElement("span");i.textContent=noteA(v);meta.appendChild(i);
+function showA(v,ex){
+  const L=fmtLines(v,ex);
+  lastText=L.join(" = ");
+  out.className="";out.textContent="≈ "+L.join("\n= ");meta.innerHTML="";
+  const i=document.createElement("span");i.textContent=noteA(v,ex);meta.appendChild(i);
   const c=document.createElement("button");c.textContent="Copy";c.onclick=copy;meta.appendChild(c);
 }
 function sqrt(a){
@@ -3983,11 +4010,12 @@ function sqrt(a){
 }
 
 function sciExact(x){
-  const g=x.n<0n?"-":"",n=absB(x.n),d=x.d;
-  let e=n.toString().length-d.toString().length,q=e>=0?n*10n**41n/(d*10n**BigInt(e)):n*10n**BigInt(41-e)/d;
-  if(q>=10n**41n){e++;q/=10n}else if(q<10n**40n){e--;q*=10n}
-  const s=q.toString();
-  return g+s[0]+"."+s.slice(1,31)+"e"+(e<0?"-":"+")+Math.abs(e);
+  const g=x.n<0n?"-":"",n=absB(x.n),d=x.d,S=10n**40n;
+  const Q=e=>e>=0?n*S/(d*10n**BigInt(e)):n*S*10n**BigInt(-e)/d;
+  let e=n.toString().length-d.toString().length,q=Q(e);
+  if(q<S){e--;q=Q(e)}else if(q>=10n*S){e++;q=Q(e)}
+  const t=q.toString();
+  return g+t[0]+"."+t.slice(1,31)+"e"+(e<0?"-":"+")+Math.abs(e);
 }
 
 /* High precision (60 digit fixed point) logs, used for 30-digit approximations */
@@ -4186,6 +4214,10 @@ function toDec(x,p=40){
 const SHOW_LIMIT=40000;
 function show(x){
   if(x.ap)return showA(x);
+  if(absB(x.n)>(2n**1024n)*x.d){   // bigger than 2^1024: scientific form, unless raw digits are requested and fit
+    const digs=(absB(x.n)/x.d).toString().length;
+    if(!(fmtMode==="r"&&digs<=100001))return showA(A(x),sciExact(x));
+  }
   if(x.n!==0n&&absB(x.n)*10n**9n<x.d){
     lastText=sciExact(x);out.className="";out.textContent="≈ "+lastText;meta.innerHTML="";
     const b=document.createElement("button");b.textContent="Copy";b.onclick=copy;meta.appendChild(b);return;
@@ -4196,7 +4228,7 @@ function show(x){
   let text=(d.neg?"-":"")+ip+(d.f?"."+d.f:"");
   lastText=(d.neg?"-":"")+d.ip+(d.f?"."+d.f:"");
   let shown=text,cut=false;
-  if(shown.length>SHOW_LIMIT){shown=shown.slice(0,SHOW_LIMIT)+"…";cut=true}
+  const lim=fmtMode==="r"?100100:SHOW_LIMIT;if(shown.length>lim){shown=shown.slice(0,lim)+"…";cut=true}
   out.className="";out.textContent=(d.exact?"":"≈ ")+shown;
   meta.innerHTML="";
   const info=document.createElement("span");
@@ -4233,7 +4265,7 @@ function run(){
   try{
     const t0=performance.now();
     const v=evaluate(e);
-    ans=v;show(v);
+    ans=v;hasAns=true;show(v);
     const ms=Math.round(performance.now()-t0);
     if(ms>50){const s=document.createElement("span");s.textContent=ms+" ms";meta.prepend(s)}
     history.unshift({e,r:lastText});history=history.slice(0,8);renderHist();
@@ -4256,7 +4288,7 @@ $("#keys").parentElement.addEventListener("click",ev=>{
   }else if(b.dataset.act==="eval")run();
 });
 expr.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run()}});
-$("#fmt").addEventListener("change",e=>{fmtMode=e.target.value;if(ans&&ans.ap&&out.className!=="err")showA(ans)});
+$("#fmt").addEventListener("change",e=>{fmtMode=e.target.value;if(hasAns&&out.className!=="err")show(ans)});
 $("#go").addEventListener("click",run);
 renderHist();
 })();
