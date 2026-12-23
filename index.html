@@ -71,14 +71,14 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
 </head>
 <body>
 <main>
-<div class="top"><h1>OmegaCalc<span class="ver">v1.0.2</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+<div class="top"><h1>OmegaCalc<span class="ver">v1.0.3</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
 <div class="layout">
 <section>
   <div class="row"><input id="expr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3{3}3, f_w(3), ackermann(5)…" aria-label="Expression"><button class="go" id="go" type="button">Evaluate</button></div>
   <label class="sec" for="out">Output:</label>
   <div id="out" role="status" aria-live="polite">Type an expression above and press Evaluate.</div>
   <div id="meta"></div>
-  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="s">Scientific 1.23e456</option><option value="b">Up-arrows 10{n}h</option><option value="a">Up-arrows 10↑↑h</option><option value="n">PowiainaNum notation</option><option value="r">Raw number (up to 10^100,000)</option></select></div>
+  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="s">Scientific 1.23e456</option><option value="b">Up-arrows 10{n}h</option><option value="a">Up-arrows 10↑↑h</option><option value="n">PowiainaNum notation</option><option value="c">calcES a×10^b</option><option value="l">Legacy ExpantaNum</option><option value="r">Raw number (up to 10^100,000)</option></select></div>
   <details>
     <summary>Keypad</summary>
     <div id="keypad">
@@ -131,6 +131,7 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
   <details>
     <summary>Changelog</summary>
     <ul>
+      <li><b>v1.0.3:</b> two new number formats: calcES (<code>a×10^b</code> with 10 significant digits, nested as <code>10^(…)</code> for towers) and Legacy ExpantaNum (the old string form, like <code>(10^)^97 3638334640023.778</code>, which PowiainaNum can read back).</li>
       <li><b>v1.0.2:</b> numbers bigger than 2^1024 are shown in scientific form by default, and the Number format menu now changes every result of that size, exact or approximate: Scientific, Up-arrows (10{n}h with the leading digits underneath), PowiainaNum notation, and Raw number, which prints every digit up to 10^100,000. Smaller numbers always show all their digits.</li>
       <li><b>v1.0.1:</b> arrow counts are no longer capped (<code>3{1000}3</code>, <code>3{10^15}3</code> and <code>3^^^^^^^^3</code> all work, as far as PowiainaNum can go). New blue-purple default theme with a theme switcher.</li>
       <li><b>v1.0.0:</b> first OmegaCalc release. PowiainaNum replaces ExpantaNum. Exact answers for small results, 30 leading digits for huge powers, factorials and tetration, scientific input like <code>1.5e300</code>, <code>x**y</code>, three number formats, mobile keypad and history.</li>
@@ -3796,7 +3797,7 @@ const viaPN=(f,l)=>{try{const r=f();if(fin(r))return ap(r)}catch(e){}return lab(
 const pnL=L=>{const e=bigPN(L<0n?-L:L).div(new PN("1e60"));return new PN(10).pow(L<0n?e.neg():e)};
 const bigStr=n=>{const s=n.toString();return s.length>60?s.slice(0,20)+"…("+s.length+" digits)":s};
 const L2=(a,b)=>a.lab?a:b.lab?b:null;
-const neg=v=>v.lab?v:ap(v.pn.neg());
+const neg=v=>v.lab?v:ap(v.pn.neg(),{P:v.P,P2:v.P2,dg:v.dg});
 const add=(a,b)=>L2(a,b)||(a.ap||b.ap?ap(chk(A(a).pn.add(A(b).pn))):R(a.n*b.d+b.n*a.d,a.d*b.d));
 const sub=(a,b)=>L2(a,b)||(a.ap||b.ap?ap(chk(A(a).pn.sub(A(b).pn))):R(a.n*b.d-b.n*a.d,a.d*b.d));
 const mul=(a,b)=>L2(a,b)||(a.ap||b.ap?ap(chk(A(a).pn.mul(A(b).pn))):R(a.n*b.n,a.d*b.d));
@@ -3887,6 +3888,8 @@ function sqrtA(a){
   return ap(chk(a.pn.sqrt()));
 }
 function noteA(v,ex){
+  if(fmtMode==="l"&&v.pn&&isHuge(v.pn))return "Legacy ExpantaNum string form. Only about 15 digits of the top number are exact.";
+  if(fmtMode==="c"&&v.pn&&isHuge(v.pn))return "calcES style: a×10^b with 10 significant digits.";
   if(fmtMode==="r"&&v.pn&&isHuge(v.pn))return "Raw number only works up to 10^100,000, so this is shown in scientific form instead.";
   if(fmtMode==="r"&&v.pn&&!v.lab)return "Approximate value: only about 15 leading digits are meaningful.";
   if(ex)return "Exact value, shown to 30 digits. Choose \u201cRaw number\u201d to see every digit (up to 10^100,000).";
@@ -3918,8 +3921,10 @@ function fmtLines(v,ex){
   if(v.lab)return[v.lab];
   const pn=v.pn,raw=pn.toString();
   if(fmtMode==="n")return[cutS(raw)];
-  const sci=ex||(v.P!==undefined?sciP(v).text:v.P2!==undefined?"10^("+sciP(v,"P2").text+")":null);
+  const sci=ex||(v.P!==undefined?sciP(v).text:v.P2!==undefined?(v.s<0?"-":"")+"10^("+sciP({...v,s:1},"P2").text+")":null);
   if(!isHuge(pn))return[fmtMode==="r"?rawApprox(pn):(sci||cutS(fmtPN(raw)))];
+  if(fmtMode==="l")return[legacyEN(pn)];
+  if(fmtMode==="c")return[calcES(pn,sci)];
   if(fmtMode==="b"||fmtMode==="a"){
     const up=fmtUp(pn),alt=sci||(fmtPN(raw)!==raw?fmtPN(raw):null);
     return alt&&alt!==up?[up,alt]:[up];
@@ -3927,6 +3932,40 @@ function fmtLines(v,ex){
   return[sci||cutS(fmtPN(raw))];   // scientific, and the fallback for raw numbers beyond 10^100,000
 }
 function fmtA(v){return fmtLines(v)[0]}
+/* Legacy ExpantaNum.js string form: e1000, ee1000, (10^)^97 x, 10^^^(10^)^5 x ... */
+function legacyEN(pn){
+  const g=pn.sign<0?"-":"",q=pn.sign<0?pn.neg():pn,a=q.array;
+  if(q.small||!a||a.length<2||a.some(e=>e.arrow==null||!isFinite(e.arrow)||e.expans>1))return g+cutS(q.toString());   // no ExpantaNum form for these
+  const ops=a.slice(1).reverse(),num=String(a[0].repeat);
+  if(ops.length===1&&ops[0].arrow===1&&ops[0].repeat<=5)return g+"e".repeat(ops[0].repeat)+num;
+  let t="";
+  for(const e of ops){const ds=e.arrow<=5?"^".repeat(e.arrow):"{"+e.arrow+"}";t+=e.repeat>1?"(10"+ds+")^"+e.repeat+" ":"10"+ds}
+  return g+cutS(t+num);
+}
+/* calcES style: a×10^b with 10 significant digits, towers written as 10^(...) */
+function calcES(pn,sci){
+  const fm=t=>{
+    const m=/^(-?\d)(?:\.(\d+))?e([+-]?\d+)$/.exec(t);if(!m)return null;
+    const f=(m[2]||"").slice(0,9).replace(/0+$/,"");
+    return m[1]+(f?"."+f:"")+"×10^"+m[3].replace("+","");
+  };
+  if(sci){
+    const sg=sci[0]==="-"?"-":"",sc=sg?sci.slice(1):sci;
+    if(sc.startsWith("10^(")){const inner=sc.slice(4,-1);return sg+"10^("+(fm(inner)||inner)+")"}
+    const r=fm(sc);if(r)return sg+r;
+  }
+  if(!isHuge(pn))return String(+pn.toNumber().toPrecision(10));
+  const g=pn.sign<0?"-":"",q=pn.sign<0?pn.neg():pn,a=q.array;
+  if(q.small||!a||a.length!==2||a[1].arrow!==1||a[1].expans>1)return legacyEN(pn);   // only plain power towers are written with 10^(...)
+  let x=a[0].repeat,r=a[1].repeat;
+  while(x>=1e15){x=Math.log10(x);r++}
+  if(r>5)return legacyEN(pn);
+  const E=Math.floor(x);
+  let t=(+Math.pow(10,x-E).toPrecision(Math.max(3,Math.min(10,15-String(E).length))))+"×10^"+E;
+  for(let i=1;i<r;i++)t="10^("+t+")";
+  return g+t;
+}
+
 function ksFor(q){const top=q.array&&q.array.length?q.array[q.array.length-1].arrow:0,ks=[];if(top>150)return ks;for(let k=Math.max(1,top-1);k<=top+3;k++)ks.push(k);return ks}
 let fmtMode="s",hasAns=false;
 /* Up-arrow format: 10{k}h, using the smallest arrow count k whose height h is below a million */
