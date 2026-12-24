@@ -67,18 +67,34 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
 #hist{list-style:none;margin:8px 0 0;padding:0}
 #hist li{padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel);cursor:pointer;font:.85rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 #hist small{display:block;color:var(--muted)}
+:root[data-theme="sunset"]{--bg:#2b1055;--bg-img:linear-gradient(160deg,#2b1055 0%,#7a2a6b 50%,#e0603a 100%);--panel:#4a1f4f;--ink:#fff1ea;--muted:#f1c9c0;--line:#a14a76;--key:#6a2d5e;--op:#8a3a63;--accent:#ffb36b;--accent-ink:#2a0f1a;--field:#2a0f2e;--field-ink:#fff4ee;--err-field:#ffb0a0;--link:#ffc896;color-scheme:dark}
+:root[data-theme="ocean"]{--bg:#04243a;--bg-img:linear-gradient(160deg,#04243a 0%,#0a5a7a 50%,#12a3a8 100%);--panel:#0b3f5a;--ink:#e8fbff;--muted:#a9dbe6;--line:#2a7d98;--key:#12556f;--op:#1b7a8f;--accent:#5ef0e0;--accent-ink:#032026;--field:#062c40;--field-ink:#effcff;--err-field:#ffb0a8;--link:#8ff3ea;color-scheme:dark}
+:root[data-theme="aurora"]{--bg:#06160f;--bg-img:linear-gradient(160deg,#06160f 0%,#123a3a 50%,#3a1f66 100%);--panel:#11302f;--ink:#eafff6;--muted:#a8dcc8;--line:#2f7a68;--key:#1c4745;--op:#2a6a5e;--accent:#7dffb0;--accent-ink:#052014;--field:#08201c;--field-ink:#effff8;--err-field:#ffb0a8;--link:#9dffc8;color-scheme:dark}
+:root[data-theme="forest"]{--bg:#0c2012;--bg-img:linear-gradient(160deg,#0c2012 0%,#1f4d2a 50%,#4b7a35 100%);--panel:#1c3a24;--ink:#eefae8;--muted:#bfdcb2;--line:#4c7a50;--key:#2b5236;--op:#3b6b42;--accent:#b9e35b;--accent-ink:#14230a;--field:#0d2414;--field-ink:#f3fff0;--err-field:#ffb0a8;--link:#d0ee86;color-scheme:dark}
+:root[data-theme="rose"]{--bg:#2b0f1d;--bg-img:linear-gradient(160deg,#2b0f1d 0%,#7a1f4a 50%,#d65a86 100%);--panel:#4a1730;--ink:#fff0f5;--muted:#f1c3d3;--line:#a24a73;--key:#6b2745;--op:#8c3359;--accent:#ffa6c4;--accent-ink:#2a0b18;--field:#2b0f1d;--field-ink:#fff4f8;--err-field:#ffb0a8;--link:#ffc0d6;color-scheme:dark}
+:root[data-theme="midnight"]{--bg:#03050f;--bg-img:linear-gradient(160deg,#03050f 0%,#0a1030 50%,#1a1050 100%);--panel:#10163a;--ink:#e6e9ff;--muted:#aab3ea;--line:#323b8a;--key:#1a2250;--op:#232c6e;--accent:#7aa2ff;--accent-ink:#04102b;--field:#060818;--field-ink:#eef0ff;--err-field:#ffb0c0;--link:#9db8ff;color-scheme:dark}
+:root[data-theme="ember"]{--bg:#1a0705;--bg-img:linear-gradient(160deg,#1a0705 0%,#5a1608 50%,#b53a0d 100%);--panel:#3a1209;--ink:#fff0e6;--muted:#f0c7ae;--line:#8f4527;--key:#54200f;--op:#7a2e12;--accent:#ffb347;--accent-ink:#2a1000;--field:#1a0705;--field-ink:#fff5ec;--err-field:#ffb0a0;--link:#ffc977;color-scheme:dark}
+:root[data-theme="cyber"]{--bg:#070718;--bg-img:linear-gradient(160deg,#070718 0%,#1a0b3a 50%,#00394a 100%);--panel:#14122f;--ink:#f0f4ff;--muted:#b8c0f5;--line:#4a3fa8;--key:#241f5a;--op:#33297a;--accent:#00f5d4;--accent-ink:#021c18;--field:#050514;--field-ink:#f4f6ff;--err-field:#ff9db3;--link:#ff6ad5;color-scheme:dark}
+:root[data-theme="mint"]{--bg:#e8fff4;--bg-img:linear-gradient(160deg,#e8fff4 0%,#c9f0e0 50%,#b6e4f2 100%);--panel:#f7fffb;--ink:#0d2a22;--muted:#3f6b5d;--line:#8fc5b3;--key:#d3efe3;--op:#bfe3d3;--accent:#0f8f6a;--accent-ink:#ffffff;--field:#ffffff;--field-ink:#0d2a22;--err-field:#a40000;--link:#0a6e51;color-scheme:light}
+:root[data-theme="candy"]{--bg:#ffe3f1;--bg-img:linear-gradient(160deg,#ffe3f1 0%,#e6dcff 50%,#d3f0ff 100%);--panel:#fff7fc;--ink:#3a1650;--muted:#6f4a88;--line:#d1a9e6;--key:#f1dcf7;--op:#e4c8f2;--accent:#c04fd0;--accent-ink:#ffffff;--field:#ffffff;--field-ink:#2a0f3a;--err-field:#a40000;--link:#8a2fb0;color-scheme:light}
+.tm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.tm label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.tm input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:2px}
+.tm input[type=range]{width:100%}
+.tmbtn{display:flex;gap:8px;margin-top:10px}
+.tmbtn button{font:inherit;color:var(--ink);background:var(--key);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1>OmegaCalc<span class="ver">v1.0.3</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+<div class="top"><h1>OmegaCalc<span class="ver">v1.1.0</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="aurora">Aurora</option><option value="forest">Forest</option><option value="rose">Rose</option><option value="midnight">Midnight</option><option value="ember">Ember</option><option value="cyber">Cyber</option><option value="mint">Mint (light)</option><option value="candy">Candy (light)</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option><option value="custom">My theme</option></select></div></div>
 <div class="layout">
 <section>
   <div class="row"><input id="expr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3{3}3, f_w(3), ackermann(5)…" aria-label="Expression"><button class="go" id="go" type="button">Evaluate</button></div>
   <label class="sec" for="out">Output:</label>
   <div id="out" role="status" aria-live="polite">Type an expression above and press Evaluate.</div>
   <div id="meta"></div>
-  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="s">Scientific 1.23e456</option><option value="b">Up-arrows 10{n}h</option><option value="a">Up-arrows 10↑↑h</option><option value="n">PowiainaNum notation</option><option value="c">calcES a×10^b</option><option value="l">Legacy ExpantaNum</option><option value="r">Raw number (up to 10^100,000)</option></select></div>
+  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="s">Scientific 1.23e456</option><option value="b">Up-arrows 10{n}h</option><option value="a">Up-arrows 10↑↑h</option><option value="n">PowiainaNum notation</option><option value="c">calcES a×10^b</option><option value="l">Legacy ExpantaNum</option><option value="w">WolframAlpha style</option><option value="r">Raw number (up to 10^100,000)</option></select></div>
   <details>
     <summary>Keypad</summary>
     <div id="keypad">
@@ -115,11 +131,57 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
   <button class="k" data-ins="0">0</button><button class="k" data-ins=".">.</button><button class="k op" data-ins="^">^</button><button class="k op" data-ins="+">+</button>
   <button class="k eq" data-act="eval">=</button>
 </div>
+<div class="pad fn">
+  <button class="k" data-ins="sin(">sin</button>
+  <button class="k" data-ins="cos(">cos</button>
+  <button class="k" data-ins="tan(">tan</button>
+  <button class="k" data-ins="asin(">asin</button>
+  <button class="k" data-ins="acos(">acos</button>
+  <button class="k" data-ins="atan(">atan</button>
+  <button class="k" data-ins="sinh(">sinh</button>
+  <button class="k" data-ins="cosh(">cosh</button>
+  <button class="k" data-ins="tanh(">tanh</button>
+  <button class="k" data-ins="abs(">abs</button>
+  <button class="k" data-ins="floor(">floor</button>
+  <button class="k" data-ins="ceil(">ceil</button>
+  <button class="k" data-ins="round(">round</button>
+  <button class="k" data-ins="min(">min</button>
+  <button class="k" data-ins="max(">max</button>
+  <button class="k" data-ins="avg(">avg</button>
+  <button class="k" data-ins="exp(">exp</button>
+  <button class="k" data-ins="cbrt(">cbrt</button>
+  <button class="k" data-ins="root(">root</button>
+  <button class="k" data-ins="gamma(">gamma</button>
+  <button class="k" data-ins="sum(">sum</button>
+  <button class="k" data-ins="prod(">prod</button>
+  <button class="k" data-ins="int(">int</button>
+  <button class="k" data-ins="deriv(">deriv</button>
+  <button class="k" data-ins="pi">pi</button>
+  <button class="k" data-ins="phi">phi</button>
+  <button class="k" data-ins="fib(">fib</button>
+  <button class="k" data-ins="binom(">binom</button>
+  <button class="k" data-ins="isprime(">isprime</button>
+  <button class="k" data-ins="lcm(">lcm</button>
+  <button class="k" data-ins="totient(">totient</button>
+  <button class="k" data-ins="digits(">digits</button>
+</div>
     </div>
   </details>
   <details>
     <summary>History</summary>
     <ul id="hist"></ul>
+  </details>
+  <details>
+    <summary>Theme maker</summary>
+    <div class="tm">
+      <label>Background start<input type="color" id="ct-bg1"></label>
+      <label>Background end<input type="color" id="ct-bg2"></label>
+      <label>Panels<input type="color" id="ct-panel"></label>
+      <label>Text<input type="color" id="ct-ink"></label>
+      <label>Accent<input type="color" id="ct-accent"></label>
+      <label>Gradient angle<input type="range" id="ct-angle" min="0" max="360"></label>
+    </div>
+    <div class="tmbtn"><button type="button" id="ct-random">Random theme</button><button type="button" id="ct-reset">Reset</button></div>
   </details>
   <div class="credits">
     <p>Created by <a href="https://demonin.com" rel="noopener">Demonin</a> (OmniCalc, v1.0.13 at the time). OmegaCalc is a rebuild of it.</p>
@@ -131,6 +193,7 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
   <details>
     <summary>Changelog</summary>
     <ul>
+      <li><b>v1.1.0 (major update):</b> about 50 new operations. Trigonometry (<code>sin</code>, <code>cos</code>, <code>tan</code>, <code>atan2</code>, hyperbolic and degree versions), <code>sum</code> and <code>prod</code> with a variable, numeric <code>int</code> and <code>deriv</code>, rounding, <code>min</code>/<code>max</code>/<code>avg</code>, roots, <code>exp</code>, <code>gamma</code>, constants <code>pi</code>, <code>e</code>, <code>phi</code>, <code>tau</code>, and number theory (<code>fib</code>, <code>binom</code>, <code>perm</code>, <code>isprime</code>, <code>nextprime</code>, <code>totient</code>, <code>lcm</code>, <code>catalan</code>, <code>collatz</code>, <code>digits</code>, <code>digitsum</code>, <code>tri</code>). Ten new gradient themes and a theme maker. New WolframAlpha-style number format.</li>
       <li><b>v1.0.3:</b> two new number formats: calcES (<code>a×10^b</code> with 10 significant digits, nested as <code>10^(…)</code> for towers) and Legacy ExpantaNum (the old string form, like <code>(10^)^97 3638334640023.778</code>, which PowiainaNum can read back).</li>
       <li><b>v1.0.2:</b> numbers bigger than 2^1024 are shown in scientific form by default, and the Number format menu now changes every result of that size, exact or approximate: Scientific, Up-arrows (10{n}h with the leading digits underneath), PowiainaNum notation, and Raw number, which prints every digit up to 10^100,000. Smaller numbers always show all their digits.</li>
       <li><b>v1.0.1:</b> arrow counts are no longer capped (<code>3{1000}3</code>, <code>3{10^15}3</code> and <code>3^^^^^^^^3</code> all work, as far as PowiainaNum can go). New blue-purple default theme with a theme switcher.</li>
@@ -150,6 +213,12 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
     <li><code>log10(x)</code> for log base 10, <code>ln(x)</code> for natural log, <code>log(x,b)</code> for any base</li>
     <li><code>ackermann(x)</code> for the 1-input Ackermann function</li>
     <li><code>approximateFGH(x)</code> to get the approximate FGH equivalent of a number</li>
+    <li><b>Trig (radians):</b> <code>sin</code> <code>cos</code> <code>tan</code> <code>asin</code> <code>acos</code> <code>atan</code> <code>atan2(y,x)</code> <code>sinh</code> <code>cosh</code> <code>tanh</code> <code>asinh</code> <code>acosh</code> <code>atanh</code>. Degrees: <code>sind</code> <code>cosd</code> <code>tand</code>, <code>degrees(x)</code>, <code>radians(x)</code></li>
+    <li><b>Sums and calculus:</b> <code>sum(k^2,k,1,100)</code>, <code>prod(k,k,1,20)</code>, <code>int(sin(x),x,0,pi)</code>, <code>deriv(x^3,x,2)</code></li>
+    <li><b>Rounding and compare:</b> <code>abs</code> <code>floor</code> <code>ceil</code> <code>round</code> <code>trunc</code> <code>sign</code> <code>min(a,b,…)</code> <code>max(a,b,…)</code> <code>avg(a,b,…)</code></li>
+    <li><b>Roots and growth:</b> <code>exp(x)</code>, <code>cbrt(x)</code>, <code>root(x,n)</code>, <code>gamma(x)</code>, <code>tri(n)</code></li>
+    <li><b>Number theory:</b> <code>lcm(a,b)</code> <code>isprime(n)</code> <code>nextprime(n)</code> <code>totient(n)</code> <code>fib(n)</code> <code>binom(n,k)</code> <code>perm(n,k)</code> <code>catalan(n)</code> <code>collatz(n)</code> <code>digits(n)</code> <code>digitsum(n)</code></li>
+    <li><b>Constants:</b> <code>pi</code>, <code>e</code>, <code>phi</code>, <code>tau</code>, and <code>rand()</code></li>
     <li><code>sqrt(x)</code>, <code>gcd(a,b)</code>, <code>ans</code> for the last result</li>
   </ul>
 </aside>
@@ -3922,9 +3991,10 @@ function fmtLines(v,ex){
   const pn=v.pn,raw=pn.toString();
   if(fmtMode==="n")return[cutS(raw)];
   const sci=ex||(v.P!==undefined?sciP(v).text:v.P2!==undefined?(v.s<0?"-":"")+"10^("+sciP({...v,s:1},"P2").text+")":null);
-  if(!isHuge(pn))return[fmtMode==="r"?rawApprox(pn):(sci||cutS(fmtPN(raw)))];
+  if(!isHuge(pn))return[fmtMode==="r"?rawApprox(pn):(sci||plainNum(pn,raw))];
   if(fmtMode==="l")return[legacyEN(pn)];
   if(fmtMode==="c")return[calcES(pn,sci)];
+  if(fmtMode==="w")return wolfram(pn,sci);
   if(fmtMode==="b"||fmtMode==="a"){
     const up=fmtUp(pn),alt=sci||(fmtPN(raw)!==raw?fmtPN(raw):null);
     return alt&&alt!==up?[up,alt]:[up];
@@ -3941,6 +4011,34 @@ function legacyEN(pn){
   let t="";
   for(const e of ops){const ds=e.arrow<=5?"^".repeat(e.arrow):"{"+e.arrow+"}";t+=e.repeat>1?"(10"+ds+")^"+e.repeat+" ":"10"+ds}
   return g+cutS(t+num);
+}
+function wolfram(pn,sci){
+  const g=pn.sign<0?"-":"",q=pn.sign<0?pn.neg():pn;
+  const six=t=>{
+    const m=/^-?(\d)(?:\.(\d+))?e([+-]?\d+)$/.exec(t);if(!m)return null;
+    const full=Number(m[1]+"."+(m[2]||"0").slice(0,14));
+    let mant=+full.toPrecision(6),e=BigInt(m[3]);
+    if(mant>=10){mant/=10;e+=1n}
+    return[String(mant),e,Number(m[3])+Math.log10(full)];
+  };
+  const big=e=>{const t=(e<0n?-e:e).toString();return t.length>60?bigStr(e<0n?-e:e):groupDigits(t)};
+  const s0=sci&&sci[0]==="-"?sci.slice(1):sci;
+  if(s0&&s0.startsWith("10^(")){
+    const r=six(s0.slice(4,-1));
+    if(r){const txt=r[0]+"×10^"+r[1];return[g+"10^("+txt+")","Number length: "+txt+" decimal digits"]}
+  }
+  const r=s0?six(s0):null;
+  if(r){
+    const L=[g+r[0]+"×10^"+r[1]];
+    if(r[1]>=0n){L.push("Number length: "+big(r[1]+1n)+" decimal digits");if(r[1]<1000000000n)L.push("Power of 10 representation: 10^"+(+r[2].toPrecision(12)))}
+    return L;
+  }
+  const lg=q.log10(),X=lg.toNumber();
+  if(isFinite(X)&&X<1e15){
+    const E=Math.floor(X),m=+Math.pow(10,X-E).toPrecision(Math.max(3,Math.min(6,15-String(E).length)));
+    return[g+m+"×10^"+E,"Number length: "+groupDigits(String(E+1))+" decimal digits","Power of 10 representation: 10^"+(+X.toPrecision(12))];
+  }
+  return[calcES(pn,null),"Number length: "+calcES(lg,null)+" decimal digits"];
 }
 /* calcES style: a×10^b with 10 significant digits, towers written as 10^(...) */
 function calcES(pn,sci){
@@ -3979,6 +4077,110 @@ function fmtUp(pn){
   }
   return g+cutS(q.toString());
 }
+/* ---- v1.1 operations ---- */
+let _CK=null;const CONST_NAMES={pi:1,e:1,phi:1,tau:1};
+const constVal=n=>{if(!_CK)_CK={pi:R(PI60,F),e:R(expF(F),F),phi:R(F+isqrt(5n*F*F),2n*F),tau:R(2n*PI60,F)};return _CK[n]};
+const dbl=(v,lim)=>{const x=fl(v);if(!isFinite(x)||Math.abs(x)>(lim||1e300))throw new Error("Argument is too large for this function");return x};
+const numRes=x=>{
+  if(x!==x)throw new Error("Result is not a real number");
+  if(!isFinite(x))throw new Error("Result is too large");
+  x=+x.toPrecision(15);if(Math.abs(x)<1e-14)x=0;
+  return Number.isInteger(x)&&Math.abs(x)<1e15?R(BigInt(x)):ap(new PN(x));
+};
+const need=(a,n)=>{if(a.length!==n)throw new Error("This function takes "+n+" argument"+(n>1?"s":""));return a};
+const m1=(f,lim)=>a=>numRes(f(dbl(need(a,1)[0],lim)));
+const TR=1e15,DG=Math.PI/180;
+const plainNum=(pn,raw)=>{const x=pn.toNumber();return isFinite(x)&&x!==0&&Math.abs(x)>1e-300&&Math.abs(x)<1e15?String(+x.toPrecision(15)):cutS(fmtPN(raw))};
+const cmpV=(a,b)=>a.ap||b.ap?A(a).pn.cmp(A(b).pn):(()=>{const l=a.n*b.d,r=b.n*a.d;return l<r?-1:l>r?1:0})();
+const rnd=kind=>a=>{
+  const v=need(a,1)[0];if(v.lab)return v;
+  if(v.ap){try{return ap(v.pn[kind]())}catch(e){return v}}
+  const q=v.n/v.d,r=v.n-q*v.d;
+  if(kind==="trunc"||r===0n)return R(q);
+  if(kind==="floor")return R(v.n<0n?q-1n:q);
+  if(kind==="ceil")return R(v.n>0n?q+1n:q);
+  return 2n*absB(r)>=v.d?R(v.n<0n?q-1n:q+1n):R(q);
+};
+const iroot=(v,k)=>{if(v<2n)return v;let x=1n<<BigInt(Math.ceil(v.toString(2).length/Number(k))+1);for(;;){const y=((k-1n)*x+v/x**(k-1n))/k;if(y>=x)return x;x=y}};
+function rootF(x,nv){
+  const n=needInt(nv,"root index");if(n<1n)throw new Error("Root index must be positive");
+  const neg=x.ap?x.s<0:x.n<0n;
+  if(neg&&n%2n===0n)throw new Error("Even root of a negative number");
+  if(!x.ap&&n<=1000n&&x.d.toString().length<5000&&absB(x.n).toString().length<5000){
+    const p=iroot(absB(x.n),n),q=iroot(x.d,n);
+    if(p**n===absB(x.n)&&q**n===x.d)return R(neg?-p:p,q);
+  }
+  const r=ap(chk(A(x).pn.abs().root(Number(n))));
+  return neg?neg_(r):r;
+}
+const neg_=v=>ap(v.pn.neg());
+const isPrimeB=n=>{
+  if(n<2n)return false;
+  const ps=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+  for(const p of ps){if(n===p)return true;if(n%p===0n)return false}
+  let d=n-1n,r=0;while(d%2n===0n){d/=2n;r++}
+  const mp=(b,e,m)=>{let x=1n;b%=m;while(e>0n){if(e&1n)x=x*b%m;b=b*b%m;e>>=1n}return x};
+  for(const a of ps){
+    let x=mp(a,d,n);if(x===1n||x===n-1n)continue;
+    let ok=false;for(let i=1;i<r;i++){x=x*x%n;if(x===n-1n){ok=true;break}}
+    if(!ok)return false;
+  }
+  return true;
+};
+const fibB=n=>{let a=0n,b=1n;for(let bit=BigInt(n.toString(2).length-1);bit>=0n;bit--){const c=a*(2n*b-a),d=a*a+b*b;if((n>>bit)&1n){a=d;b=c+d}else{a=c;b=d}}return a};
+const FN={
+  sin:m1(Math.sin,TR),cos:m1(Math.cos,TR),tan:m1(Math.tan,TR),asin:m1(Math.asin),acos:m1(Math.acos),atan:m1(Math.atan),
+  sinh:m1(Math.sinh,700),cosh:m1(Math.cosh,700),tanh:m1(Math.tanh),asinh:m1(Math.asinh),acosh:m1(Math.acosh),atanh:m1(Math.atanh),
+  sind:m1(x=>Math.sin(x*DG),TR),cosd:m1(x=>Math.cos(x*DG),TR),tand:m1(x=>Math.tan(x*DG),TR),
+  degrees:m1(x=>x/DG),radians:m1(x=>x*DG),
+  atan2:a=>{need(a,2);return numRes(Math.atan2(dbl(a[0]),dbl(a[1])))},
+  abs:a=>{const v=need(a,1)[0];return v.lab?v:v.ap?ap(v.pn.abs(),{P:v.P,P2:v.P2,dg:v.dg}):R(absB(v.n),v.d)},
+  sign:a=>{const v=need(a,1)[0];return R(BigInt(v.ap?v.s:v.n>0n?1:v.n<0n?-1:0))},
+  floor:rnd("floor"),ceil:rnd("ceil"),round:rnd("round"),trunc:rnd("trunc"),
+  min:a=>{if(!a.length)throw new Error("min needs arguments");return a.reduce((x,y)=>cmpV(y,x)<0?y:x)},
+  max:a=>{if(!a.length)throw new Error("max needs arguments");return a.reduce((x,y)=>cmpV(y,x)>0?y:x)},
+  avg:a=>{if(!a.length)throw new Error("avg needs arguments");return div(a.reduce((x,y)=>add(x,y),R(0n)),R(BigInt(a.length)))},
+  exp:a=>{const v=need(a,1)[0];if(!v.ap&&v.n===0n)return R(1n);return ap(chk(new PN(Math.E).pow(A(v).pn)))},
+  root:a=>rootF(need(a,2)[0],a[1]),cbrt:a=>rootF(need(a,1)[0],R(3n)),
+  gamma:a=>{const v=need(a,1)[0];if(!v.ap&&v.d===1n&&v.n>=1n&&v.n<=30001n)return fact(R(v.n-1n));return ap(chk(A(v).pn.gamma()))},
+  tri:a=>div(mul(need(a,1)[0],add(a[0],R(1n))),R(2n)),
+  rand:a=>numRes(Math.random()),
+  lcm:a=>{need(a,2);const x=needInt(a[0],"lcm"),y=needInt(a[1],"lcm");return !x||!y?R(0n):R(absB(x*y)/gcd(x,y))},
+  isprime:a=>{const n=needInt(need(a,1)[0],"isprime");if(n.toString().length>2000)throw new Error("isprime is limited to 2000 digits");return R(isPrimeB(n)?1n:0n)},
+  nextprime:a=>{let n=needInt(need(a,1)[0],"nextprime")+1n;if(n.toString().length>2000)throw new Error("nextprime is limited to 2000 digits");for(let k=0;k<200000;k++,n++)if(isPrimeB(n))return R(n);throw new Error("No prime found nearby")},
+  totient:a=>{
+    let n=needInt(need(a,1)[0],"totient");if(n<1n||n>10n**12n)throw new Error("totient needs a whole number from 1 to 10^12");
+    let r=n,m=n;for(let p=2n;p*p<=m;p++){if(m%p===0n){while(m%p===0n)m/=p;r-=r/p}}
+    if(m>1n)r-=r/m;return R(r);
+  },
+  fib:a=>{
+    const v=need(a,1)[0];
+    if(!v.ap&&v.d===1n&&absB(v.n)<=2000000n){const n=absB(v.n),f=fibB(n);return R(v.n<0n&&n%2n===0n?-f:f)}
+    return ap(chk(new PN((1+Math.sqrt(5))/2).pow(A(v).pn).div(Math.sqrt(5))));
+  },
+  binom:a=>{
+    need(a,2);const n=needInt(a[0],"binom"),k0=needInt(a[1],"binom");
+    if(n<0n)throw new Error("binom needs n >= 0");if(k0<0n||k0>n)return R(0n);
+    const k=k0>n-k0?n-k0:k0;if(k>100000n)throw new Error("binom is limited to min(k, n-k) up to 100000");
+    let r=1n;for(let i=1n;i<=k;i++)r=r*(n-k+i)/i;return R(r);
+  },
+  perm:a=>{
+    need(a,2);const n=needInt(a[0],"perm"),k=needInt(a[1],"perm");
+    if(k<0n||k>n)return R(0n);if(k>100000n)throw new Error("perm is limited to k up to 100000");
+    let r=1n;for(let i=0n;i<k;i++)r*=n-i;return R(r);
+  },
+  catalan:a=>{const n=needInt(need(a,1)[0],"catalan");if(n<0n||n>20000n)throw new Error("catalan needs a whole number from 0 to 20000");let r=1n;for(let i=1n;i<=n;i++)r=r*2n*(2n*i-1n)/(i+1n);return R(r)},
+  collatz:a=>{let n=needInt(need(a,1)[0],"collatz");if(n<1n)throw new Error("collatz needs a positive whole number");let c=0;while(n!==1n){n=n%2n?3n*n+1n:n/2n;if(++c>2000000)throw new Error("collatz gave up after 2,000,000 steps")}return R(BigInt(c))},
+  digits:a=>{
+    const v=need(a,1)[0];if(v.lab)throw new Error("Too large to count digits");
+    if(!v.ap){const t=(absB(v.n)/v.d).toString();return R(BigInt(t.length))}
+    if(v.P2!==undefined)return ap(pnL(v.P2),{P:v.P2,dg:v.dg});
+    if(v.P!==undefined){let ex=v.P/F;if(v.P%F<0n)ex-=1n;return R(ex+1n)}
+    const lg=v.pn.abs().log10().toNumber();if(!isFinite(lg))throw new Error("Too large to count digits");
+    return R(BigInt(Math.floor(lg)+1));
+  },
+  digitsum:a=>{const n=needInt(need(a,1)[0],"digitsum");let s=0n;for(const c of absB(n).toString())s+=BigInt(c);return R(s)}
+};
 function logF(kind,v,b){
   if(v.lab)return v;
   const pos=x=>x.ap?x.s>0&&!x.pn.isZero():x.n>0n;
@@ -4036,8 +4238,8 @@ function afgh(v){
 }
 function showA(v,ex){
   const L=fmtLines(v,ex);
-  lastText=L.join(" = ");
-  out.className="";out.textContent="≈ "+L.join("\n= ");meta.innerHTML="";
+  lastText=fmtMode==="w"?L[0]:L.join(" = ");
+  out.className="";out.textContent="≈ "+(fmtMode==="w"?L.join("\n"):L.join("\n= "));meta.innerHTML="";
   const i=document.createElement("span");i.textContent=noteA(v,ex);meta.appendChild(i);
   const c=document.createElement("button");c.textContent="Copy";c.onclick=copy;meta.appendChild(c);
 }
@@ -4169,6 +4371,36 @@ function evaluate(src){
     const v=BigInt((a||"0")+b);
     return e>=0?R(v*10n**BigInt(e)):R(v,10n**BigInt(-e));
   }
+  const env=Object.create(null);
+  const args=()=>{expect("(");const r=[];if(peek()!==")"){r.push(expression());while(peek()===","){next();r.push(expression())}}expect(")");return r};
+  function bodySpan(){   // after "(": find the first top-level comma, the body is parsed again for every value
+    expect("(");const st=i;let d=0,j=i;
+    for(;j<t.length;j++){const c=t[j];if(c==="("||c==="{")d++;else if(c===")"||c==="}"){if(d===0)break;d--}else if(c===","&&d===0)break}
+    if(t[j]!==",")throw new Error("Use the form name(expression, variable, ...)");
+    i=j+1;return{st,j};
+  }
+  function evalBody(sp,name,val){env[name]=val;i=sp.st;const v=expression();if(i!==sp.j)throw new Error("Unexpected "+t[i]);return v}
+  function withVar(name,f){const had=name in env,prev=env[name];try{return f()}finally{if(had)env[name]=prev;else delete env[name]}}
+  function loopSP(kind){
+    const sp=bodySpan(),name=next();expect(",");const a=expression();expect(",");const b=expression();expect(")");const end=i;
+    const lo=needInt(a,kind),hi=needInt(b,kind);
+    if(hi-lo>1000000n)throw new Error(kind+" is limited to 1,000,000 terms");
+    const r=withVar(name,()=>{let acc=kind==="sum"?R(0n):R(1n);for(let k=lo;k<=hi;k++){const v=evalBody(sp,name,R(k));acc=kind==="sum"?add(acc,v):mul(acc,v)}return acc});
+    i=end;return r;
+  }
+  function numAt(sp,name){return x=>{const y=fl(evalBody(sp,name,ap(new PN(x))));if(!isFinite(y))throw new Error("The expression is not finite at x = "+x);return y}}
+  function numInt(){
+    const sp=bodySpan(),name=next();expect(",");const a=dbl(expression());expect(",");const b=dbl(expression());expect(")");const end=i;
+    const N=2000,h=(b-a)/N;
+    const r=withVar(name,()=>{const f=numAt(sp,name);let s=f(a)+f(b);for(let k=1;k<N;k++)s+=f(a+k*h)*(k%2?4:2);return s*h/3});
+    i=end;return numRes(+r.toPrecision(12));
+  }
+  function numDiff(){
+    const sp=bodySpan(),name=next();expect(",");const x=dbl(expression());expect(")");const end=i;
+    const h=1e-4*Math.max(1,Math.abs(x));
+    const r=withVar(name,()=>{const f=numAt(sp,name);return(-f(x+2*h)+8*f(x+h)-8*f(x-h)+f(x-2*h))/(12*h)});
+    i=end;return numRes(+r.toPrecision(12));
+  }
   // ordinals below epsilon0, written with w for omega
   function ordSum(){let a=ordTerm();while(peek()==="+"){next();a=addO(a,ordTerm())}return a}
   function ordTerm(){
@@ -4217,6 +4449,7 @@ function evaluate(src){
   function primary(){
     const k=next();
     if(k===undefined)throw new Error("Expression ended early");
+    if(k in env)return env[k];
     if(/^[\d.]/.test(k))return num(k);
     if(k==="("){const v=expression();expect(")");return v}
     if(k==="ans")return ans;
@@ -4226,6 +4459,11 @@ function evaluate(src){
       return k==="gcd"?R(gcd(needInt(a,"gcd"),needInt(b,"gcd"))):mod(a,b);
     }
     const kl=k.toLowerCase();
+    if(Object.prototype.hasOwnProperty.call(CONST_NAMES,kl)&&peek()!=="(")return constVal(kl);
+    if(Object.prototype.hasOwnProperty.call(FN,kl))return FN[kl](args());
+    if(kl==="sum"||kl==="prod"||kl==="product")return loopSP(kl==="sum"?"sum":"prod");
+    if(kl==="int"||kl==="integral")return numInt();
+    if(kl==="deriv"||kl==="diff")return numDiff();
     if(kl==="log10"||kl==="ln"||kl==="log"){expect("(");const v=expression();let b=null;if(kl==="log"&&peek()===","){next();b=expression()}expect(")");return logF(kl,v,b)}
     if(kl==="ackermann"||kl==="ack"){expect("(");const v=expression();expect(")");return ackF(v)}
     if(kl==="approximatefgh"||kl==="afgh"){expect("(");const v=expression();expect(")");return afgh(v)}
@@ -4274,6 +4512,7 @@ function show(x){
   let s=digits+(digits===1?" digit":" digits");
   if(digits>12){s+=" · "+(d.neg?"-":"")+d.ip[0]+"."+(d.ip.slice(1,7)||"0")+"e+"+(digits-1)}
   if(cut)s+=" · display trimmed, Copy has all digits";
+  if(fmtMode==="w")s="Number length: "+digits+" decimal digits"+(digits>6?" · ≈ "+(d.neg?"-":"")+d.ip[0]+"."+d.ip.slice(1,6)+"×10^"+(digits-1):"");
   info.textContent=s;meta.appendChild(info);
   const c=document.createElement("button");c.textContent="Copy";c.onclick=copy;meta.appendChild(c);
   const g=document.createElement("button");g.textContent=grouped?"Hide commas":"Group digits";
@@ -4334,14 +4573,52 @@ renderHist();
 </script>
 <script>
 (function(){
-  var sel=document.getElementById("theme"),root=document.documentElement,key="omegacalc-theme",t="blue";
+  var sel=document.getElementById("theme"),root=document.documentElement,key="omegacalc-theme",ckey="omegacalc-custom";
+  var VARS=["--bg","--bg-img","--panel","--ink","--muted","--line","--key","--op","--accent","--accent-ink","--field","--field-ink","--err-field","--link","color-scheme"];
+  var def={bg1:"#1c1745",bg2:"#233f9a",panel:"#2b2566",ink:"#eeebff",accent:"#9a8cff",angle:160};
+  var ids={bg1:"ct-bg1",bg2:"ct-bg2",panel:"ct-panel",ink:"ct-ink",accent:"ct-accent",angle:"ct-angle"};
+  var cust=Object.assign({},def);
+  try{var c=JSON.parse(localStorage.getItem(ckey));if(c)cust=Object.assign({},def,c)}catch(e){}
+  function lum(h){function f(c){c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}
+    return .2126*f(parseInt(h.slice(1,3),16))+.7152*f(parseInt(h.slice(3,5),16))+.0722*f(parseInt(h.slice(5,7),16))}
+  function hex(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;var a=s*Math.min(l,1-l);
+    function f(n){var k=(n+h/30)%12,v=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*v).toString(16).padStart(2,"0")}
+    return "#"+f(0)+f(8)+f(4)}
+  function applyCustom(){
+    var s=root.style,dark=lum(cust.panel)<.4,m=function(a,p,b){return "color-mix(in srgb,"+a+" "+p+"%,"+b+")"};
+    s.setProperty("--bg",cust.bg1);
+    s.setProperty("--bg-img","linear-gradient("+cust.angle+"deg,"+cust.bg1+","+cust.bg2+")");
+    s.setProperty("--panel",cust.panel);s.setProperty("--ink",cust.ink);
+    s.setProperty("--muted",m(cust.ink,72,cust.panel));s.setProperty("--line",m(cust.ink,30,cust.panel));
+    s.setProperty("--key",m(cust.panel,80,cust.ink));s.setProperty("--op",m(cust.panel,62,cust.accent));
+    s.setProperty("--accent",cust.accent);s.setProperty("--accent-ink",lum(cust.accent)>.35?"#111111":"#ffffff");
+    s.setProperty("--field",dark?m(cust.panel,45,"#000000"):"#ffffff");s.setProperty("--field-ink",dark?cust.ink:"#161616");
+    s.setProperty("--err-field",dark?"#ff9db3":"#a40000");s.setProperty("--link",cust.accent);
+    s.setProperty("color-scheme",dark?"dark":"light");
+  }
+  function apply(t){
+    VARS.forEach(function(v){root.style.removeProperty(v)});
+    if(t==="blue")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);
+    if(t==="custom")applyCustom();
+  }
+  function fill(){for(var k in ids){var el=document.getElementById(ids[k]);if(el)el.value=cust[k]}}
+  function save(){try{localStorage.setItem(ckey,JSON.stringify(cust))}catch(e){}}
+  function pick(t){sel.value=t;apply(t);try{localStorage.setItem(key,t)}catch(e){}}
+  var t="blue";
   try{var v=localStorage.getItem(key);if(v&&document.querySelector('#theme option[value="'+v+'"]'))t=v}catch(e){}
-  if(t!=="blue")root.setAttribute("data-theme",t);
-  sel.value=t;
-  sel.addEventListener("change",function(){
-    if(sel.value==="blue")root.removeAttribute("data-theme");else root.setAttribute("data-theme",sel.value);
-    try{localStorage.setItem(key,sel.value)}catch(e){}
+  fill();sel.value=t;apply(t);
+  sel.addEventListener("change",function(){pick(sel.value)});
+  Object.keys(ids).forEach(function(k){
+    document.getElementById(ids[k]).addEventListener("input",function(e){
+      cust[k]=k==="angle"?Number(e.target.value):e.target.value;save();pick("custom");
+    });
   });
+  document.getElementById("ct-random").addEventListener("click",function(){
+    var h=Math.random()*360;
+    cust={bg1:hex(h,60,12),bg2:hex(h+55,65,28),panel:hex(h,45,22),ink:hex(h,100,95),accent:hex(h+170,90,70),angle:Math.round(Math.random()*360)};
+    save();fill();pick("custom");
+  });
+  document.getElementById("ct-reset").addEventListener("click",function(){cust=Object.assign({},def);save();fill();pick("custom")});
 })();
 </script>
 </body>
