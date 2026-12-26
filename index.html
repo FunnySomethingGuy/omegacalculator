@@ -87,14 +87,14 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
 </head>
 <body>
 <main>
-<div class="top"><h1>OmegaCalc<span class="ver">v1.1.0</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="aurora">Aurora</option><option value="forest">Forest</option><option value="rose">Rose</option><option value="midnight">Midnight</option><option value="ember">Ember</option><option value="cyber">Cyber</option><option value="mint">Mint (light)</option><option value="candy">Candy (light)</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option><option value="custom">My theme</option></select></div></div>
+<div class="top"><h1>OmegaCalc<span class="ver">v1.1.1</span></h1><div class="themebox"><label for="theme">Theme</label><select id="theme"><option value="blue">Blue-purple</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="aurora">Aurora</option><option value="forest">Forest</option><option value="rose">Rose</option><option value="midnight">Midnight</option><option value="ember">Ember</option><option value="cyber">Cyber</option><option value="mint">Mint (light)</option><option value="candy">Candy (light)</option><option value="gray">Classic gray</option><option value="light">Light</option><option value="dark">Dark</option><option value="custom">My theme</option></select></div></div>
 <div class="layout">
 <section>
   <div class="row"><input id="expr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3{3}3, f_w(3), ackermann(5)…" aria-label="Expression"><button class="go" id="go" type="button">Evaluate</button></div>
   <label class="sec" for="out">Output:</label>
   <div id="out" role="status" aria-live="polite">Type an expression above and press Evaluate.</div>
   <div id="meta"></div>
-  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="s">Scientific 1.23e456</option><option value="b">Up-arrows 10{n}h</option><option value="a">Up-arrows 10↑↑h</option><option value="n">PowiainaNum notation</option><option value="c">calcES a×10^b</option><option value="l">Legacy ExpantaNum</option><option value="w">WolframAlpha style</option><option value="r">Raw number (up to 10^100,000)</option></select></div>
+  <div class="fmtrow"><label for="fmt">Number format:</label><select id="fmt"><option value="s">Scientific 1.23e456</option><option value="b">Up-arrows 10{n}h</option><option value="a">Up-arrows 10↑↑h</option><option value="n">PowiainaNum notation</option><option value="c">calcES a×10^b</option><option value="l">Legacy ExpantaNum</option><option value="w">WolframAlpha style</option><option value="m">Mantissa a×10^b</option><option value="r">Raw number (up to 10^100,000)</option></select></div>
   <details>
     <summary>Keypad</summary>
     <div id="keypad">
@@ -193,6 +193,7 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
   <details>
     <summary>Changelog</summary>
     <ul>
+      <li><b>v1.1.1:</b> new Mantissa number format that works out the leading digits of a number from the fractional part of its exponent (10^(N.f) has the digits of 10^(0.f)), repeated for exponent towers up to 10^^^^10. Powers with fractional exponents such as <code>10^10^5.3</code> now keep 24 to 30 digits through the whole tower. New <code>prime(n)</code> for the nth prime.</li>
       <li><b>v1.1.0 (major update):</b> about 50 new operations. Trigonometry (<code>sin</code>, <code>cos</code>, <code>tan</code>, <code>atan2</code>, hyperbolic and degree versions), <code>sum</code> and <code>prod</code> with a variable, numeric <code>int</code> and <code>deriv</code>, rounding, <code>min</code>/<code>max</code>/<code>avg</code>, roots, <code>exp</code>, <code>gamma</code>, constants <code>pi</code>, <code>e</code>, <code>phi</code>, <code>tau</code>, and number theory (<code>fib</code>, <code>binom</code>, <code>perm</code>, <code>isprime</code>, <code>nextprime</code>, <code>totient</code>, <code>lcm</code>, <code>catalan</code>, <code>collatz</code>, <code>digits</code>, <code>digitsum</code>, <code>tri</code>). Ten new gradient themes and a theme maker. New WolframAlpha-style number format.</li>
       <li><b>v1.0.3:</b> two new number formats: calcES (<code>a×10^b</code> with 10 significant digits, nested as <code>10^(…)</code> for towers) and Legacy ExpantaNum (the old string form, like <code>(10^)^97 3638334640023.778</code>, which PowiainaNum can read back).</li>
       <li><b>v1.0.2:</b> numbers bigger than 2^1024 are shown in scientific form by default, and the Number format menu now changes every result of that size, exact or approximate: Scientific, Up-arrows (10{n}h with the leading digits underneath), PowiainaNum notation, and Raw number, which prints every digit up to 10^100,000. Smaller numbers always show all their digits.</li>
@@ -217,7 +218,7 @@ button.eq{grid-column:1/-1;background:var(--accent);color:var(--accent-ink)}
     <li><b>Sums and calculus:</b> <code>sum(k^2,k,1,100)</code>, <code>prod(k,k,1,20)</code>, <code>int(sin(x),x,0,pi)</code>, <code>deriv(x^3,x,2)</code></li>
     <li><b>Rounding and compare:</b> <code>abs</code> <code>floor</code> <code>ceil</code> <code>round</code> <code>trunc</code> <code>sign</code> <code>min(a,b,…)</code> <code>max(a,b,…)</code> <code>avg(a,b,…)</code></li>
     <li><b>Roots and growth:</b> <code>exp(x)</code>, <code>cbrt(x)</code>, <code>root(x,n)</code>, <code>gamma(x)</code>, <code>tri(n)</code></li>
-    <li><b>Number theory:</b> <code>lcm(a,b)</code> <code>isprime(n)</code> <code>nextprime(n)</code> <code>totient(n)</code> <code>fib(n)</code> <code>binom(n,k)</code> <code>perm(n,k)</code> <code>catalan(n)</code> <code>collatz(n)</code> <code>digits(n)</code> <code>digitsum(n)</code></li>
+    <li><b>Number theory:</b> <code>lcm(a,b)</code> <code>isprime(n)</code> <code>nextprime(n)</code> <code>totient(n)</code> <code>fib(n)</code> <code>binom(n,k)</code> <code>perm(n,k)</code> <code>catalan(n)</code> <code>collatz(n)</code> <code>digits(n)</code> <code>digitsum(n)</code> <code>prime(n)</code> (nth prime)</li>
     <li><b>Constants:</b> <code>pi</code>, <code>e</code>, <code>phi</code>, <code>tau</code>, and <code>rand()</code></li>
     <li><code>sqrt(x)</code>, <code>gcd(a,b)</code>, <code>ans</code> for the last result</li>
   </ul>
@@ -3889,12 +3890,23 @@ function pow(a,b){
       if(dg>=3){const p=pnL(L);if(fin(p))return ap(a.n<0n&&b.n%2n?p.neg():p,{P:L,dg});}
     }
   }
+  if(!a.ap&&!b.ap&&!isInt(b)&&a.n>0n&&b.d<=10n**15n&&absB(b.n)<10n**20n){
+    if(b.d<=1000n){const rt=rootF(a,R(b.d));if(!rt.ap)return pow(rt,R(b.n))}   // exact roots such as 4^(1/2)
+    if(a.n===a.d)return R(1n);
+    const L=b.n*(lgF(a.n)-lgF(a.d))/b.d,dg=Math.min(30,56-absB(b.n).toString().length);
+    if(dg>=3){const p=pnL(L);if(fin(p))return ap(p,{P:L,dg})}
+  }
   if(a.ap?a.s<0:a.n<0n){
     if(b.ap||!isInt(b))throw new Error("A negative base needs a whole-number exponent");
   }
   const r=ap(chk(A(a).pn.pow(A(b).pn)));
   // tetration step: if the exponent's log is known to 60 digits, keep log10(log10(result)) to 60 digits too
-  if(!a.ap&&a.n>=2n*a.d&&b.P!==undefined&&b.s>0){r.P2=b.P+lnF(lgF(a.n)-lgF(a.d))*F/LN10;r.dg=b.dg}
+  if(!a.ap&&a.n>=2n*a.d&&b.P!==undefined&&b.s>0){
+    r.P2=b.P+lnF(lgF(a.n)-lgF(a.d))*F/LN10;r.dg=b.dg;
+    // repeat the step: when the exponent's own log is small, its fractional part is known, so the value gets leading digits too
+    const LL=r.P2;
+    if(LL>=0n&&LL<26n*F){const I=Number(LL/F),dg2=(b.dg||30)-(I+1);if(dg2>=3){r.P=expF((LL%F)*LN10/F)*10n**BigInt(I);r.dg=dg2;delete r.P2}}
+  }
   return r;
 }
 function tet(a,b){
@@ -3957,6 +3969,7 @@ function sqrtA(a){
   return ap(chk(a.pn.sqrt()));
 }
 function noteA(v,ex){
+  if(fmtMode==="m"&&v.pn&&isHuge(v.pn))return "Shown as a×10^b. The leading digits a of 10^(N.f) are the digits of 10^(0.f), so only the fraction of the exponent matters. Works up to 10^^^^10.";
   if(fmtMode==="l"&&v.pn&&isHuge(v.pn))return "Legacy ExpantaNum string form. Only about 15 digits of the top number are exact.";
   if(fmtMode==="c"&&v.pn&&isHuge(v.pn))return "calcES style: a×10^b with 10 significant digits.";
   if(fmtMode==="r"&&v.pn&&isHuge(v.pn))return "Raw number only works up to 10^100,000, so this is shown in scientific form instead.";
@@ -3991,10 +4004,11 @@ function fmtLines(v,ex){
   const pn=v.pn,raw=pn.toString();
   if(fmtMode==="n")return[cutS(raw)];
   const sci=ex||(v.P!==undefined?sciP(v).text:v.P2!==undefined?(v.s<0?"-":"")+"10^("+sciP({...v,s:1},"P2").text+")":null);
-  if(!isHuge(pn))return[fmtMode==="r"?rawApprox(pn):(sci||plainNum(pn,raw))];
+  if(!isHuge(pn))return[v.P!==undefined&&!ex?plainP(v):fmtMode==="r"?rawApprox(pn):(sci||plainNum(pn,raw))];
   if(fmtMode==="l")return[legacyEN(pn)];
   if(fmtMode==="c")return[calcES(pn,sci)];
   if(fmtMode==="w")return wolfram(pn,sci);
+  if(fmtMode==="m")return mantLines(v,pn,sci);
   if(fmtMode==="b"||fmtMode==="a"){
     const up=fmtUp(pn),alt=sci||(fmtPN(raw)!==raw?fmtPN(raw):null);
     return alt&&alt!==up?[up,alt]:[up];
@@ -4011,6 +4025,59 @@ function legacyEN(pn){
   let t="";
   for(const e of ops){const ds=e.arrow<=5?"^".repeat(e.arrow):"{"+e.arrow+"}";t+=e.repeat>1?"(10"+ds+")^"+e.repeat+" ":"10"+ds}
   return g+cutS(t+num);
+}
+/* Mantissa format: 10^(N.f) has the leading digits of 10^(0.f), so only the fraction of the exponent matters. */
+function plainP(v){
+  const t=sciP(v).text,m=/^(-?)(\d)\.(\d+)e([+-]\d+)$/.exec(t);if(!m)return t;
+  const g=m[1],d=m[2]+m[3],E=Number(m[4]);
+  if(E>=0&&E<d.length){const fp=d.slice(E+1).replace(/0+$/,"");return g+d.slice(0,E+1)+(fp?"."+fp:"")}
+  if(E<0&&E>-7)return g+"0."+"0".repeat(-E-1)+d.replace(/0+$/,"");
+  return t;
+}
+function tenPow(fp){   // digits "d" + fraction of 10^(0.fp), as many places as fp has
+  const f=BigInt((fp+"0".repeat(60)).slice(0,60));
+  return expF(f*LN10/F).toString().padStart(61,"0").slice(0,1+Math.min(60,fp.length));
+}
+function mantTower(xs,r){   // leading digits of 10^10^...^x with r tens, or null when x is not known to enough digits
+  const m=/^(\d+)(?:\.(\d+))?$/.exec(xs);if(!m)return null;
+  let ip=m[1],fp=m[2]||"";
+  if(/^0*$/.test(fp))return{m:"1",d:0,exact:true};   // x is a whole number, so the value is an exact power of 10
+  for(let j=1;j<r;j++){
+    const I=ip.length>3?Infinity:Number(ip);if(I>fp.length-2)return null;
+    const D=tenPow(fp);ip=D.slice(0,I+1);fp=D.slice(I+1);   // 10^(I.f) = shift the digits of 10^(0.f) left by I
+    if(fp.length<2)return null;
+  }
+  const D=tenPow(fp),d=fp.length-1;
+  return{m:D[0]+"."+D.slice(1,1+d),d};
+}
+let _CAP=null;
+function mantLines(v,pn,sci){
+  const g=pn.sign<0?"-":"",q=pn.sign<0?pn.neg():pn;
+  if(!_CAP)_CAP=new PN(10).arrow(4)(10);
+  if(q.cmp(_CAP)>0)return["Mantissa format works up to 10^^^^10, this number is larger.",cutS(q.toString())];
+  const par=e=>/^\d+$/.test(e)?e:"("+e+")",bs=e=>e.length>60?bigStr(BigInt(e)):e;
+  const s0=sci&&sci[0]==="-"?sci.slice(1):sci;
+  if(s0&&!s0.startsWith("10^(")){
+    const m=/^(\d)\.(\d+)e([+-]?\d+)$/.exec(s0);
+    if(m)return[g+m[1]+"."+m[2]+"×10^"+bs(m[3].replace("+",""))];
+  }
+  if(s0&&s0.startsWith("10^(")){
+    const m=/^(\d)\.(\d+)e([+-]?\d+)$/.exec(s0.slice(4,-1));
+    if(m){const dn=(BigInt(m[3])+1n).toString();
+      return[g+"?×10^("+m[1]+"."+m[2]+"×10^"+m[3].replace("+","")+")","The mantissa a is unknown: the exponent has "+(dn.length>60?bigStr(BigInt(dn)):groupDigits(dn))+" digits, so its fractional part is out of reach."]}
+  }
+  const a=q.array;
+  if(!q.small&&a&&a.length===2&&a[1].arrow===1&&!(a[1].expans>1)){
+    const x=a[0].repeat,r=a[1].repeat,res=mantTower(String(x),r);
+    const ex=r===1?String(Math.floor(x)):calcES(q.log10(),null);
+    const L=[g+(res?res.m:"?")+"×10^"+par(ex)];
+    if(!res)L.push("The mantissa a is unknown: the exponent is not known to enough digits.");
+    else if(res.exact)L.push("The exponent is a whole number, so the value is an exact power of 10.");
+    else L.push("The mantissa a is known to "+res.d+" digits.");
+    return L;
+  }
+  const top=a&&a.length?a[0].repeat:NaN,ok=Number.isInteger(top);
+  return[g+(ok?"1":"?")+"×10^("+cutS(legacyEN(q.log10()))+")",ok?"The top of the tower is a whole number, so the value is an exact power of 10.":"The mantissa a is unknown: the top of the tower is not a whole number."];
 }
 function wolfram(pn,sci){
   const g=pn.sign<0?"-":"",q=pn.sign<0?pn.neg():pn;
@@ -4128,6 +4195,15 @@ const isPrimeB=n=>{
   return true;
 };
 const fibB=n=>{let a=0n,b=1n;for(let bit=BigInt(n.toString(2).length-1);bit>=0n;bit--){const c=a*(2n*b-a),d=a*a+b*b;if((n>>bit)&1n){a=d;b=c+d}else{a=c;b=d}}return a};
+const nthPrime=n=>{
+  if(n<6)return [2,3,5,7,11][n-1];
+  const ln=Math.log(n),b=Math.ceil(n*(ln+Math.log(ln)))+10,sv=new Uint8Array(b+1);let c=0;
+  for(let i=2;i<=b;i++){
+    if(!sv[i]){c++;if(c===n)return i;if(i*i<=b)for(let j=i*i;j<=b;j+=i)sv[j]=1}
+  }
+  throw new Error("prime search failed");
+};
+const primeApprox=v=>{const n=A(v).pn,ln=n.ln(),ll=ln.ln();return ap(chk(n.mul(ln.add(ll).sub(1).add(ll.sub(2).div(ln)))))};
 const FN={
   sin:m1(Math.sin,TR),cos:m1(Math.cos,TR),tan:m1(Math.tan,TR),asin:m1(Math.asin),acos:m1(Math.acos),atan:m1(Math.atan),
   sinh:m1(Math.sinh,700),cosh:m1(Math.cosh,700),tanh:m1(Math.tanh),asinh:m1(Math.asinh),acosh:m1(Math.acosh),atanh:m1(Math.atanh),
@@ -4179,6 +4255,15 @@ const FN={
     const lg=v.pn.abs().log10().toNumber();if(!isFinite(lg))throw new Error("Too large to count digits");
     return R(BigInt(Math.floor(lg)+1));
   },
+  prime:a=>{
+    const v=need(a,1)[0];if(v.lab)return v;
+    if(!v.ap&&v.d===1n){
+      if(v.n<1n)throw new Error("prime needs a positive whole number");
+      if(v.n<=2000000n)return R(BigInt(nthPrime(Number(v.n))));
+    }else if(!v.ap)throw new Error("prime needs a whole number");
+    return primeApprox(v);   // beyond 2,000,000: n(ln n + ln ln n - 1 + (ln ln n - 2)/ln n)
+  },
+  nthprime:a=>FN.prime(a),
   digitsum:a=>{const n=needInt(need(a,1)[0],"digitsum");let s=0n;for(const c of absB(n).toString())s+=BigInt(c);return R(s)}
 };
 function logF(kind,v,b){
@@ -4238,8 +4323,8 @@ function afgh(v){
 }
 function showA(v,ex){
   const L=fmtLines(v,ex);
-  lastText=fmtMode==="w"?L[0]:L.join(" = ");
-  out.className="";out.textContent="≈ "+(fmtMode==="w"?L.join("\n"):L.join("\n= "));meta.innerHTML="";
+  lastText=(fmtMode==="w"||fmtMode==="m")?L[0]:L.join(" = ");
+  out.className="";out.textContent=(fmtMode==="m"?"":"≈ ")+((fmtMode==="w"||fmtMode==="m")?L.join("\n"):L.join("\n= "));meta.innerHTML="";
   const i=document.createElement("span");i.textContent=noteA(v,ex);meta.appendChild(i);
   const c=document.createElement("button");c.textContent="Copy";c.onclick=copy;meta.appendChild(c);
 }
